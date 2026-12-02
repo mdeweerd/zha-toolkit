@@ -1,0 +1,25 @@
+name: Feature request
+description: Request a change with a demonstrated use case
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Same contract as the bug report, plus: a feature request needs
+        a demonstrated use case, not a wish.
+        Strong recommendation, double weight when an LLM drafts this
+        report: cut everything that is not the use case and the proposal.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Demonstrated use case
+      description: The real sequence that hits the gap. Exact commands and output in code blocks. "Would be nice" is not a use case.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What should change. Permalinks to the exact lines of the version analyzed, with the new expected behavior.
+    validations:
+      required: true

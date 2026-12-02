@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a reproducible defect
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reporting contract, every field below:
+        telegraphic, technical facts only, no pleasantries.
+        Minimal reproduction first: exact steps, exact versions,
+        observed vs expected, code blocks. No speculation on cause.
+        Proposed solution required: pin the exact lines of the version
+        you analyzed (permalink to the commit with a line fragment,
+        never a branch link).
+        Strong recommendation, double weight when an LLM drafts this
+        report: cut everything that is not needed to reproduce it.
+  - type: textarea
+    id: symptom
+    attributes:
+      label: Symptom
+      description: One sentence. What is observed. Nothing else.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The exact service call, automation or configuration that triggers it, and the relevant log lines. One code block each.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: One per line. Home Assistant version, ZHA and zigpy versions, toolkit release or commit, OS.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: One sentence. What the reproduction should produce.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Which lines to change and how. Permalinks to the exact lines of the commit you analyzed, line fragment included. A branch link is not a permalink.
+    validations:
+      required: true
