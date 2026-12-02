@@ -25,7 +25,7 @@ repos:
           - mdformat-web
           - mdformat-gfm
   - repo: https://github.com/asottile/blacken-docs
-    rev: dda8db18cfc68df532abf33b185ecd12d5b7b326  # 1.20.0
+    rev: a4325452c78e8296e792485f8d447ead5d9f8f09  # 1.21.0
     hooks:
       - id: blacken-docs
         additional_dependencies: [black==26.10.1]
@@ -112,7 +112,7 @@ repos:
       - id: flake8
         additional_dependencies:
           # - pyproject-flake8>=0.0.1a5
-          - flake8-bugbear>=26.11.16
+          - flake8-bugbear>=26.11.22
           - flake8-comprehensions>=3.17.0
           - flake8-2020>=1.8.1
           - mccabe>=0.7.0
@@ -156,9 +156,9 @@ repos:
           - --show-error-codes
           - --show-error-context
         additional_dependencies:
-          - zigpy==2.4.1
+          - zigpy==2.5.1
           - types_aiofiles>=25.1.0.20261107
-          - types_pytz>=2026.6.0.20261031
+          - types_pytz>=2026.6.0.20261122
           # - cryptography==3.3.2  # Compatible/Available on cygwin
           #- homeassistant-stubs>=2023.1.7
           #- pydantic
