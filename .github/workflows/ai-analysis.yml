@@ -8,9 +8,9 @@ on:
 
 permissions:
   contents: read
-  issues: write          # create/update the analysis comment on issues
-  pull-requests: write   # the same comment endpoint on a pull request
-  models: read           # GitHub Models inference, built-in token
+  issues: write
+  pull-requests: write
+  models: read
 
 jobs:
   analyze:
@@ -20,9 +20,5 @@ jobs:
       - name: Analyze the initial message, post the AI Analysis comment
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
-          TITLE: ${{ github.event.issue.title || github.event.pull_request.title }}
-          BODY: ${{ github.event.issue.body || github.event.pull_request.body }}
-          MODEL: openai/gpt-4.1   # pin one id from github.com/marketplace/models
+          MODEL: openai/gpt-4.1
         run: bash .github/scripts/ai-analysis.sh

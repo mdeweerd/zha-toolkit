@@ -1,0 +1,62 @@
+name: Format the .github report files once
+
+on:
+  push:
+    branches:
+      - chore/ghfile-fix
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEFAULT: main
+      GHFILES: >-
+        .github/ISSUE_TEMPLATE/bug_report.yml
+        .github/ISSUE_TEMPLATE/feature_request.yml
+        .github/ISSUE_TEMPLATE/config.yml
+        .github/pull_request_template.md
+        .github/workflows/ai-analysis.yml
+        .github/scripts/ai-analysis.sh
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ env.DEFAULT }}
+      - name: Restore the report files from the update branch
+        run: |
+          git fetch origin chore/ghfile-fix
+          git restore --source=origin/chore/ghfile-fix -- $GHFILES
+      - name: Run this repository's formatters on the report files
+        continue-on-error: true
+        env:
+          SKIP: no-commit-to-branch
+        run: |
+          if [ ! -f .pre-commit-config.yaml ]; then
+            echo "no pre-commit config, nothing to format"
+            exit 0
+          fi
+          python -m pip install pre-commit
+          pre-commit run --files $GHFILES
+      - name: Set the exec bit on disk and in the index
+        run: |
+          chmod +x .github/scripts/ai-analysis.sh
+          git add -- $GHFILES
+          git update-index --chmod=+x .github/scripts/ai-analysis.sh
+      - name: Verify the report files pass this repository's hooks
+        run: |
+          if [ ! -f .pre-commit-config.yaml ]; then
+            echo "no pre-commit config, verification skipped"
+            exit 0
+          fi
+          SKIP=no-commit-to-branch pre-commit run --files $GHFILES
+      - name: Commit, land on the default branch, delete this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Format the .github report files, set the exec bit"
+          git push origin "HEAD:refs/heads/${DEFAULT}"
+          git push origin --delete chore/ghfile-fix

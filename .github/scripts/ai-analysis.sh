@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
 # Analyzes the initial message of an issue or PR with GitHub Models,
 # then posts (or updates in place, never duplicates) the comment
-# headed "AI Analysis".
+# headed "AI Analysis". The report comes from the event payload file
+# (GITHUB_EVENT_PATH), never interpolated into the workflow: event
+# data interpolated into a run: script is the template injection
+# that zizmor flags.
 set -euo pipefail
 
-API="https://api.github.com/repos/${REPO}"
+EVENT="${GITHUB_EVENT_PATH:?the event payload file is required}"
+API="https://api.github.com/repos/${GITHUB_REPOSITORY:?}"
 ENDPOINT="https://models.github.ai/inference/chat/completions"
 MARKER="AI Analysis"
+
+NUMBER=$(jq -r '.issue.number // .pull_request.number' "${EVENT}")
+TITLE=$(jq -r '.issue.title // .pull_request.title' "${EVENT}")
+BODY=$(jq -r '.issue.body // .pull_request.body // ""' "${EVENT}")
 
 SYSTEM='You analyze a bug report, feature request or pull request
 description against this reporting contract:

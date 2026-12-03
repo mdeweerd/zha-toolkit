@@ -13,13 +13,17 @@ body:
     id: use-case
     attributes:
       label: Demonstrated use case
-      description: The real sequence that hits the gap. Exact commands and output in code blocks. "Would be nice" is not a use case.
+      description: >-
+        The real sequence that hits the gap. Exact commands and output in
+        code blocks. "Would be nice" is not a use case.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposed change
-      description: What should change. Permalinks to the exact lines of the version analyzed, with the new expected behavior.
+      description: >-
+        What should change. Permalinks to the exact lines of the version
+        analyzed, with the new expected behavior.
     validations:
       required: true
