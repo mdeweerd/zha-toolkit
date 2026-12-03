@@ -114,3 +114,4 @@ jobs:
           git commit --allow-empty -m "Format the .github report files, set the exec bit"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${DEFAULT}"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --delete chore/ghfile-fix
+git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --delete chore/ghfile-fix-output || true
