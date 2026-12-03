@@ -22,7 +22,7 @@ jobs:
         .github/pull_request_template.md
         .github/workflows/ai-analysis.yml
         .github/scripts/ai-analysis.sh
-      SKIPHOOKS: no-commit-to-branch
+      SKIPHOOKS: no-commit-to-branch,prettier
     steps:
       - name: Check out the default branch
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
