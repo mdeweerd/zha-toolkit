@@ -11,13 +11,14 @@ One sentence. The defect or missing behavior.
 
 ## Reproduction
 
-Exact service calls or configuration, exact versions, observed vs
-expected. Code blocks.
+Exact service calls or configuration, exact versions, observed vs expected.
+Code blocks.
 
 ## Change
 
 What changed. Permalinks to the exact lines of the base version analyzed
-(commit SHA, line fragment), and the corresponding new lines of this branch.
+(commit SHA, line fragment), and the corresponding new lines of this
+branch.
 
 ## Tests
 
