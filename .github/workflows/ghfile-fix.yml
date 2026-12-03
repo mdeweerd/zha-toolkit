@@ -6,8 +6,8 @@ on:
       - chore/ghfile-fix
 
 permissions:
-  contents: write   # land the formatted files on the default branch
-  issues: write      # report a verification failure on the tracker
+  contents: write # land the formatted files on the default branch
+  issues: write # report a verification failure on the tracker
 
 jobs:
   fix:
@@ -23,64 +23,94 @@ jobs:
         .github/workflows/ai-analysis.yml
         .github/scripts/ai-analysis.sh
       SKIPHOOKS: no-commit-to-branch
-      APTPKGS: 
     steps:
       - name: Check out the default branch
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           ref: ${{ env.DEFAULT }}
+          persist-credentials: false
       - name: Restore the report files from the update branch
         run: |
           git fetch origin chore/ghfile-fix
           git restore --source=origin/chore/ghfile-fix -- $GHFILES
-      - name: Install the system dependencies of the repository hooks
-        run: |
-          if [ -n "${APTPKGS}" ]; then
-            sudo apt-get update
-            sudo apt-get install -y ${APTPKGS}
-          fi
+          git add -- $GHFILES
+          git update-index --chmod=+x .github/scripts/ai-analysis.sh
       - name: Run this repository's formatters on the report files
         continue-on-error: true
         run: |
           if [ ! -f .pre-commit-config.yaml ]; then
-            echo "no pre-commit config, nothing to format"
-            exit 0
+              echo "no pre-commit config, nothing to format"
+              exit 0
           fi
-          python -m pip install pre-commit
-          pre-commit gc
-          SKIP=${SKIPHOOKS} pre-commit run --files $GHFILES
-      - name: Set the exec bit on disk and in the index
+          python -m pip install --disable-pip-version-check pre-commit > /tmp/pip.log 2>&1 || { tail -n 40 /tmp/pip.log; exit 1; }
+          pre-commit --version
+          pre-commit gc || true
+          set -o pipefail
+          SKIP=${SKIPHOOKS} pre-commit run --files $GHFILES 2>&1 | tee /tmp/fixers.log
+      - name: Stage the formatter output and set the exec bit
         run: |
-          chmod +x .github/scripts/ai-analysis.sh
           git add -- $GHFILES
           git update-index --chmod=+x .github/scripts/ai-analysis.sh
       - name: Verify the report files pass this repository's hooks
+        id: verify
+        continue-on-error: true
         run: |
           if [ ! -f .pre-commit-config.yaml ]; then
-            echo "no pre-commit config, verification skipped"
-            exit 0
+              echo "no pre-commit config, verification skipped"
+              exit 0
           fi
-          SKIP=${SKIPHOOKS} pre-commit run --files $GHFILES
-      - name: Report the verification failure on the tracker
-        if: failure()
+          set -o pipefail
+          SKIP=${SKIPHOOKS} pre-commit run --files $GHFILES 2>&1 | tee /tmp/verify.log
+      - name: Report the outcome on the tracker
+        if: steps.verify.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo "The ghfile-fix verification failed. Log tail follows."
-            echo
-            echo '```'
-            tail -n 200 "${HOME}/.cache/pre-commit/pre-commit.log" 2>/dev/null \
-              || echo "(no pre-commit log found)"
-            echo '```'
+              echo "The ghfile-fix run could not land the report files."
+              echo "Default branch: ${DEFAULT}; SKIP: ${SKIPHOOKS}."
+              echo
+              echo "## pip log"
+              echo
+              echo '```'
+              tail -n 40 /tmp/pip.log 2>/dev/null || echo "(no pip log)"
+              echo '```'
+              echo
+              echo "## formatters log"
+              echo
+              echo '```'
+              tail -n 120 /tmp/fixers.log 2>/dev/null || echo "(no formatters log)"
+              echo '```'
+              echo
+              echo "## verify log"
+              echo
+              echo '```'
+              tail -n 120 /tmp/verify.log 2>/dev/null || echo "(no verify log)"
+              echo '```'
+              echo
+              echo "## unstaged diff after the run"
+              echo
+              echo '```diff'
+              git diff 2>/dev/null | head -n 200
+              echo '```'
           } > /tmp/ghfile-fix-failure.md
-          gh issue create \
-            --title "ghfile-fix verification failed" \
-            --body-file /tmp/ghfile-fix-failure.md || true
-      - name: Commit, land on the default branch, delete this branch
+          gh issue create --title "ghfile-fix verification failed" --body-file /tmp/ghfile-fix-failure.md || true
+      - name: Publish the working tree for inspection
+        if: steps.verify.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Format the .github report files, set the exec bit"
-          git push origin "HEAD:refs/heads/${DEFAULT}"
-          git push origin --delete chore/ghfile-fix
+          git commit --allow-empty -m "Store the ghfile-fix working state"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/chore/ghfile-fix-output"
+      - name: Commit, land on the default branch, delete this branch
+        if: steps.verify.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Format the .github report files, set the exec bit"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${DEFAULT}"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --delete chore/ghfile-fix

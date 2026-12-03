@@ -34,39 +34,27 @@ Answer in the same telegraphic style, plain markdown, exactly two parts:
    permalinks, use case when relevant. State what is present and what
    is missing. Nothing else, no advice, no hedging.'
 
-payload=$(jq -n \
-  --arg model "${MODEL}" \
-  --arg system "${SYSTEM}" \
-  --arg title "${TITLE}" \
-  --arg body "${BODY:-(no body)}" \
-  '{model: $model,
-    messages: [
-      {role: "system", content: $system},
-      {role: "user",   content: ("# " + $title + "\n\n" + $body)}
-    ],
-    temperature: 0}')
+# single-quoted jq program: the \n escapes stay literal for jq,
+# the $ variables are jq variables, not bash expansions
+# shellcheck disable=SC2016
+PROGRAM='{model: $model, messages: [{role: "system", content: $system}, {role: "user", content: ("# " + $title + "\n\n" + $body)}], temperature: 0}'
+payload=$(jq -n --arg model "${MODEL}" --arg system "${SYSTEM}" --arg title "${TITLE}" --arg body "${BODY:-(no body)}" "${PROGRAM}")
 
-analysis=$(curl -fsSL --retry 3 --retry-all-errors -X POST "${ENDPOINT}" \
-  -H "Authorization: Bearer ${GH_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d "${payload}" \
-  | jq -r '.choices[0].message.content')
+analysis=$(curl -fsSL --retry 3 --retry-all-errors -X POST "${ENDPOINT}" -H "Authorization: Bearer ${GH_TOKEN}" -H "Content-Type: application/json" -d "${payload}" | jq -r '.choices[0].message.content')
 
 if [ -z "${analysis}" ] || [ "${analysis}" = "null" ]; then
-  echo "::error::GitHub Models returned no content; check MODEL and the rate limits"
-  exit 1
+    echo "::error::GitHub Models returned no content; check MODEL and the rate limits"
+    exit 1
 fi
 
 comment=$(printf '%s\n\n%s\n' "${MARKER}" "${analysis}")
 
 # the bot's previous analysis comment is updated, never stacked
-existing=$(gh api "${API}/issues/${NUMBER}/comments?per_page=100" \
-  --jq '[.[] | select(.user.login == "github-actions[bot]"
-                     and (.body | startswith("AI Analysis")))][0].id // empty' \
-  | head -n1)
+QUERY='[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("AI Analysis")))][0].id // empty'
+existing=$(gh api "${API}/issues/${NUMBER}/comments?per_page=100" --jq "${QUERY}" | head -n1)
 
 if [ -n "${existing}" ]; then
-  gh api -X PATCH "${API}/issues/comments/${existing}" -f body="${comment}" >/dev/null
+    gh api -X PATCH "${API}/issues/comments/${existing}" -f body="${comment}" >/dev/null
 else
-  gh api "${API}/issues/${NUMBER}/comments" -f body="${comment}" >/dev/null
+    gh api "${API}/issues/${NUMBER}/comments" -f body="${comment}" >/dev/null
 fi
