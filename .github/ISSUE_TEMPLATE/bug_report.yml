@@ -1,0 +1,44 @@
+name: Bug report
+description: >-
+  Create a report to help us fix a problem in this repository.
+labels:
+  - bug
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Fill every field. Report verifiable facts and the minimal steps to
+        reproduce. Describe the symptom only.
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      description: What happens now. One fact per line.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: >-
+        Exact steps from a clean state and the full relevant output. One code
+        block per step.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: >-
+        One per line. Home Assistant version, ZHA and zigpy versions,
+        toolkit release or commit, OS.
+    validations:
+      required: true

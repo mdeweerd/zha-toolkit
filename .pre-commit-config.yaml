@@ -25,7 +25,7 @@ repos:
           - mdformat-web
           - mdformat-gfm
   - repo: https://github.com/asottile/blacken-docs
-    rev: dda8db18cfc68df532abf33b185ecd12d5b7b326  # 1.20.0
+    rev: 747ea8f09d32450954f378aa0ab083216822c379  # 1.21.0
     hooks:
       - id: blacken-docs
         additional_dependencies: [black==26.10.1]
@@ -107,19 +107,19 @@ repos:
       - id: autoflake
         args: [-i, -r, --expand-star-imports, custom_components]
   - repo: https://github.com/PyCQA/flake8
-    rev: 1c7fec1973ed3a7c192dbe1e96906fbbd1dbe49e  # 7.5.0
+    rev: 960c1d286190804104f7255b97da034446fdaac3  # 7.5.0
     hooks:
       - id: flake8
         additional_dependencies:
           # - pyproject-flake8>=0.0.1a5
-          - flake8-bugbear>=26.11.16
+          - flake8-bugbear>=26.11.22
           - flake8-comprehensions>=3.17.0
           - flake8-2020>=1.8.1
           - mccabe>=0.7.0
           - pycodestyle>=2.15.0
           - pyflakes>=4.1.0
   - repo: https://github.com/PyCQA/isort
-    rev: 9f905615631c545f5aea2516508109350d1d2f7d  # 9.0.2b5
+    rev: eb62da318ea543b82340f3d0a52bc0509c7e626e  # 10.0.0b3
     hooks:
       - id: isort
   - repo: https://github.com/codespell-project/codespell
@@ -133,7 +133,7 @@ repos:
           - --skip="./.*"
           - --quiet-level=2
   - repo: https://github.com/pylint-dev/pylint
-    rev: edc8e376ba4affd43bc07571bdf3a90efc281ba7  # v4.1.4
+    rev: 6c32681a8494bf25d95c7ba325968b8cbe37bdc4  # v4.2.0b0
     hooks:
       - id: pylint
         args: [--reports=no, --py-version=3.10]
@@ -156,9 +156,9 @@ repos:
           - --show-error-codes
           - --show-error-context
         additional_dependencies:
-          - zigpy==2.4.1
+          - zigpy==2.5.1
           - types_aiofiles>=25.1.0.20261107
-          - types_pytz>=2026.6.0.20261031
+          - types_pytz>=2026.6.0.20261122
           # - cryptography==3.3.2  # Compatible/Available on cygwin
           #- homeassistant-stubs>=2023.1.7
           #- pydantic
