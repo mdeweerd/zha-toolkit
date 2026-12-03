@@ -6,12 +6,13 @@ on:
       - chore/ghfile-fix
 
 permissions:
-  contents: write
+  contents: write   # land the formatted files on the default branch
+  issues: write      # report a verification failure on the tracker
 
 jobs:
   fix:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       DEFAULT: main
       GHFILES: >-
@@ -21,6 +22,8 @@ jobs:
         .github/pull_request_template.md
         .github/workflows/ai-analysis.yml
         .github/scripts/ai-analysis.sh
+      SKIPHOOKS: no-commit-to-branch
+      APTPKGS: 
     steps:
       - name: Check out the default branch
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -30,17 +33,22 @@ jobs:
         run: |
           git fetch origin chore/ghfile-fix
           git restore --source=origin/chore/ghfile-fix -- $GHFILES
+      - name: Install the system dependencies of the repository hooks
+        run: |
+          if [ -n "${APTPKGS}" ]; then
+            sudo apt-get update
+            sudo apt-get install -y ${APTPKGS}
+          fi
       - name: Run this repository's formatters on the report files
         continue-on-error: true
-        env:
-          SKIP: no-commit-to-branch
         run: |
           if [ ! -f .pre-commit-config.yaml ]; then
             echo "no pre-commit config, nothing to format"
             exit 0
           fi
           python -m pip install pre-commit
-          pre-commit run --files $GHFILES
+          pre-commit gc
+          SKIP=${SKIPHOOKS} pre-commit run --files $GHFILES
       - name: Set the exec bit on disk and in the index
         run: |
           chmod +x .github/scripts/ai-analysis.sh
@@ -52,7 +60,23 @@ jobs:
             echo "no pre-commit config, verification skipped"
             exit 0
           fi
-          SKIP=no-commit-to-branch pre-commit run --files $GHFILES
+          SKIP=${SKIPHOOKS} pre-commit run --files $GHFILES
+      - name: Report the verification failure on the tracker
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The ghfile-fix verification failed. Log tail follows."
+            echo
+            echo '```'
+            tail -n 200 "${HOME}/.cache/pre-commit/pre-commit.log" 2>/dev/null \
+              || echo "(no pre-commit log found)"
+            echo '```'
+          } > /tmp/ghfile-fix-failure.md
+          gh issue create \
+            --title "ghfile-fix verification failed" \
+            --body-file /tmp/ghfile-fix-failure.md || true
       - name: Commit, land on the default branch, delete this branch
         run: |
           git config user.name "github-actions[bot]"
