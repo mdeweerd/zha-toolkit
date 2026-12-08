@@ -81,10 +81,11 @@ jobs:
               -d "${payload}")
 
           analysis=$(jq -r '.choices[0].message.content // empty' \
-              /tmp/models-response.json)
+              /tmp/models-response.json 2>/dev/null || true)
 
           if [ "${http_code}" != "200" ] || [ -z "${analysis}" ]; then
               echo "::error::GitHub Models HTTP ${http_code}"
+              echo "response body ($(wc -c < /tmp/models-response.json || true) bytes):"
               cat /tmp/models-response.json >&2 || true
               exit 1
           fi
