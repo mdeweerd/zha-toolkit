@@ -10,7 +10,6 @@ permissions:
   contents: read
   issues: write
   pull-requests: write
-  models: read
 
 jobs:
   analyze:
@@ -20,7 +19,8 @@ jobs:
       - name: Analyze the initial message, post the AI Analysis comment
         env:
           GH_TOKEN: ${{ github.token }}
-          MODEL: openai/gpt-4.1
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          MODEL: mistral-medium-latest
         run: |
           set -euo pipefail
           {
@@ -32,8 +32,13 @@ jobs:
 
           EVENT="${GITHUB_EVENT_PATH:?the event payload file is required}"
           API="https://api.github.com/repos/${GITHUB_REPOSITORY:?}"
-          ENDPOINT="https://models.github.ai/inference/chat/completions"
+          ENDPOINT="https://api.mistral.ai/v1/chat/completions"
           MARKER="AI Analysis"
+
+          if [ -z "${MISTRAL_API_KEY:-}" ]; then
+              echo "::error::The MISTRAL_API_KEY repository secret is not set"
+              exit 1
+          fi
 
           NUMBER=$(jq -r '.issue.number // .pull_request.number' "${EVENT}")
           TITLE=$(jq -r '.issue.title // .pull_request.title' "${EVENT}")
@@ -76,7 +81,7 @@ jobs:
           http_code=$(curl -sS -o /tmp/models-response.json \
               -w '%{http_code}' --retry 3 --retry-all-errors \
               -X POST "${ENDPOINT}" \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Authorization: Bearer ${MISTRAL_API_KEY}" \
               -H "Content-Type: application/json" \
               -d "${payload}")
 
@@ -84,7 +89,7 @@ jobs:
               /tmp/models-response.json 2>/dev/null || true)
 
           if [ "${http_code}" != "200" ] || [ -z "${analysis}" ]; then
-              echo "::error::GitHub Models HTTP ${http_code}"
+              echo "::error::Mistral API HTTP ${http_code}"
               echo "response body ($(wc -c < /tmp/models-response.json || true) bytes):"
               cat /tmp/models-response.json >&2 || true
               exit 1
