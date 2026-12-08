@@ -23,6 +23,7 @@ jobs:
           MODEL: openai/gpt-4.1
         run: |
           set -euo pipefail
+          {
 
           # Self-contained: the event payload file (GITHUB_EVENT_PATH)
           # carries every input, so no checkout is needed and no event
@@ -72,15 +73,19 @@ jobs:
                   + "\n\n" + $body)}],
                 temperature: 0}')
 
-          analysis=$(curl -fsSL --retry 3 --retry-all-errors \
+          http_code=$(curl -sS -o /tmp/models-response.json \
+              -w '%{http_code}' --retry 3 --retry-all-errors \
               -X POST "${ENDPOINT}" \
               -H "Authorization: Bearer ${GH_TOKEN}" \
               -H "Content-Type: application/json" \
-              -d "${payload}" \
-              | jq -r '.choices[0].message.content')
+              -d "${payload}")
 
-          if [ -z "${analysis}" ] || [ "${analysis}" = "null" ]; then
-              echo "::error::GitHub Models returned no content; check rates"
+          analysis=$(jq -r '.choices[0].message.content // empty' \
+              /tmp/models-response.json)
+
+          if [ "${http_code}" != "200" ] || [ -z "${analysis}" ]; then
+              echo "::error::GitHub Models HTTP ${http_code}"
+              cat /tmp/models-response.json >&2 || true
               exit 1
           fi
 
@@ -102,3 +107,21 @@ jobs:
               gh api "${API}/issues/${NUMBER}/comments" \
                   -f body="${comment}" >/dev/null
           fi
+          } 2>&1 | tee /tmp/ai-analysis.log
+      - name: Report the failure on the tracker
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          EVENT="${GITHUB_EVENT_PATH:?}"
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          NUMBER=$(jq -r '.issue.number // .pull_request.number' "${EVENT}")
+          {
+              echo "The AI analysis run failed; log tail follows."
+              echo '```'
+              tail -n 80 /tmp/ai-analysis.log 2>/dev/null || echo "(no log)"
+              echo '```'
+          } > /tmp/ai-failure.md
+          gh api "${API}/issues/${NUMBER}/comments" \
+              -F body=@/tmp/ai-failure.md >/dev/null
