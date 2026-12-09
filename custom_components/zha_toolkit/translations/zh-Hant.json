@@ -1,4 +1,15 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "啟用 ZHA Toolkit",
+        "description": "啟用 ZHA Toolkit 整合。這將註冊 zha_toolkit 服務。請從 configuration.yaml 中移除任何 'zha_toolkit:' 設定區塊。"
+      }
+    },
+    "abort": {
+      "already_configured": "ZHA Toolkit 已設定。僅支援單一執行個體。"
+    }
+  },
   "services": {
     "execute": {
       "name": "執行任何 zha toolkit 服務",
