@@ -34,6 +34,15 @@ custom component: `hacs.json` declares `zip_release: true` with filename
 release is not complete until the zip is attached and its manifest version
 matches the tag.
 
+**Release subject rule**: every published release — full or beta — must set
+the release subject (the release `name`/title) to the drafter's name-template
+prefix plus a short, meaningful English subject describing the user-facing
+change (e.g. `v1.2.5 🧰 Fix unbind_coordinator removing group bindings`). Never
+publish with the bare tag or the icon-only draft name. For a beta, tag with a
+prerelease suffix (e.g. `vX.Y.Z-beta.1`) and publish with `prerelease: true`,
+and still set the subject; verify afterwards with
+`gh release view "vX.Y.Z" --json name`.
+
 ## When to Use
 
 - A fix or feature branch is ready and needs to reach users on `main`
