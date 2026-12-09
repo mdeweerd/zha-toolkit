@@ -16,9 +16,10 @@ Assistant.
 
 You can
 [add ZHA Toolkit to Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
-using the [Home Assistant Marketplace](https://hacs.xyz/) (formerly HACS,
-the Home Assistant Community Store). ZHA Toolkit is available in the
-Marketplace's default repository list.
+using the
+[Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/)
+(formerly HACS, the Home Assistant Community Store). ZHA Toolkit is
+available in the Marketplace's default repository list.
 
 ## Purpose
 
@@ -146,10 +147,9 @@ ZHA Toolkit uses the Home Assistant Marketplace installation mechanism
 recommended to use the Marketplace, which also facilitates the installation
 of many other custom integrations.
 
-If you already have the
-[Marketplace](https://hacs.xyz/docs/setup/prerequisites) integration
-([Tutorial](https://codingcyclist.medium.com/how-to-install-any-custom-component-from-github-in-less-than-5-minutes-ad84e6dc56ff)),
-simply look for "ZHA Toolkit" in the Marketplace or
+The Marketplace comes built into Home Assistant (since 2026.11) — see the
+[Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/).
+Open **Settings > Marketplace**, look for "ZHA Toolkit", or
 [click this redirection](https://my.home-assistant.io/redirect/hacs_repository/?owner=hacs&repository=integration)
 to add it.
 
