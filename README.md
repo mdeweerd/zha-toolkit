@@ -4,7 +4,7 @@
 ![Downloads latest](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/latest/total.svg)
 ![Downloads](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/total)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
-[![Open ZHA-Toolkit inside your Home Assistant Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
+[![Open ZHA-Toolkit inside your Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
 
 [ZHA Toolkit](https://github.com/mdeweerd/zha-toolkit) (Zigbee Home
 Assistant Toolkit) helps go beyond some limitations when using the
@@ -15,7 +15,7 @@ Zigbee requests and helps bridge between ZHA functionality and Home
 Assistant.
 
 You can
-[add ZHA Toolkit to Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
+[add ZHA Toolkit to Home Assistant](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
 using the
 [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/)
 (formerly HACS, the Home Assistant Community Store). ZHA Toolkit is
@@ -147,11 +147,10 @@ ZHA Toolkit uses the Home Assistant Marketplace installation mechanism
 recommended to use the Marketplace, which also facilitates the installation
 of many other custom integrations.
 
-The Marketplace comes built into Home Assistant (since 2026.11) — see the
+The Marketplace comes built into Home Assistant (since 2026.11) — there is
+nothing to add — see the
 [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/).
-Open **Settings > Marketplace**, look for "ZHA Toolkit", or
-[click this redirection](https://my.home-assistant.io/redirect/hacs_repository/?owner=hacs&repository=integration)
-to add it.
+Open **Settings > Marketplace** and look for "ZHA Toolkit" to install it.
 
 ![image](https://user-images.githubusercontent.com/1504752/156879928-e81560e1-1c10-4daf-8c17-c1f0bba0828f.png)
 
