@@ -1,7 +1,7 @@
 # Badges showing number of downloads per version
 
 - ![badge latest](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/latest/total.svg)
-- ![badge v2.1.1-beta.1](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/v2.1.1-beta.1/total.svg)
+- ![badge v2.1.1](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/v2.1.1/total.svg)
 - ![badge v2.1.0](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/v2.1.0/total.svg)
 - ![badge v2.0.0](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/v2.0.0/total.svg)
 - ![badge v1.2.7](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/v1.2.7/total.svg)
