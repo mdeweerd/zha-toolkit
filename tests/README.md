@@ -24,6 +24,6 @@ python -m venv /tmp/zha-venv
   verification is skipped.
 - `custom_components/zha_toolkit/__init__.py` and `utils.py` fall back to
   `ZHAGateway = Any` / `zha = None` when `homeassistant.components.zha`
-  cannot be imported (minimal test environments). `ZHAGateway` is only
-  used for type annotations, so production behavior is unchanged; the full
-  ZHA stack is present in a real Home Assistant install.
+  cannot be imported (minimal test environments). `ZHAGateway` is only used
+  for type annotations, so production behavior is unchanged; the full ZHA
+  stack is present in a real Home Assistant install.
