@@ -1,10 +1,10 @@
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
+[![marketplace_badge](https://img.shields.io/badge/Marketplace-Default-orange.svg)](https://github.com/hacs/integration)
 ![hacs_installs](https://img.shields.io/badge/dynamic/json?label=Installs%28Reported%29&query=%24.zha_toolkit.total&url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json)[![zha_installs](https://img.shields.io/badge/dynamic/json?label=vs.ZHA%20Installs&query=%24.current.integrations.zha&url=https%3A%2F%2Fanalytics.home-assistant.io%2Fdata.json)](https://analytics.home-assistant.io/integrations)
 [![Version](https://img.shields.io/github/v/release/mdeweerd/zha-toolkit)](https://github.com/mdeweerd/zha-toolkit/releases/latest)
 ![Downloads latest](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/latest/total.svg)
 ![Downloads](https://img.shields.io/github/downloads/mdeweerd/zha-toolkit/total)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
-[![Open ZHA-Toolkit inside your Home Assistant Community Store (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
+[![Open ZHA-Toolkit inside your Home Assistant Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
 
 [ZHA Toolkit](https://github.com/mdeweerd/zha-toolkit) (Zigbee Home
 Assistant Toolkit) helps go beyond some limitations when using the
@@ -16,8 +16,9 @@ Assistant.
 
 You can
 [add ZHA Toolkit to Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
-using [HACS (Home Assistant Community Store)](https://hacs.xyz/). ZHA
-Toolkit is available in HACS' default repository list.
+using the [Home Assistant Marketplace](https://hacs.xyz/) (formerly HACS,
+the Home Assistant Community Store). ZHA Toolkit is available in the
+Marketplace's default repository list.
 
 ## Purpose
 
@@ -56,8 +57,8 @@ ZHA Toolkit can also:
   - [Highlights](#highlights)
 - [Table of Contents](#table-of-contents)
 - [Setup](#setup)
-  - ["Downloading" zha-toolkit to the `custom_components` directory](#downloading-zha-toolkit-to-the-custom_components-directory)
-  - [Enabling zha-toolkit](#enabling-zha-toolkit)
+  - [Installing zha-toolkit from the Marketplace](#installing-zha-toolkit-from-the-marketplace)
+  - [Adding zha-toolkit via the Integrations dashboard](#adding-zha-toolkit-via-the-integrations-dashboard)
   - [Setting permanent logging verbosity](#setting-permanent-logging-verbosity)
   - [Setting logger verbosity dynamically](#setting-logger-verbosity-dynamically)
 - [Automations](#automations)
@@ -138,35 +139,40 @@ ZHA Toolkit can also:
 
 # Setup
 
-## "Downloading" zha-toolkit to the `custom_components` directory
+## Installing zha-toolkit from the Marketplace
 
-ZHA Toolkit uses the well-known HACS installation mechanism. It is
-recommended to use HACS which facilitates the installation of many other
-custom components as well.
+ZHA Toolkit uses the Home Assistant Marketplace installation mechanism
+(formerly known as HACS — the Home Assistant Community Store). It is
+recommended to use the Marketplace, which also facilitates the installation
+of many other custom integrations.
 
-If you already have [HACS](https://hacs.xyz/docs/setup/prerequisites)
+If you already have the
+[Marketplace](https://hacs.xyz/docs/setup/prerequisites) integration
 ([Tutorial](https://codingcyclist.medium.com/how-to-install-any-custom-component-from-github-in-less-than-5-minutes-ad84e6dc56ff)),
-simply look for "ZHA Toolkit" under Integrations or
+simply look for "ZHA Toolkit" in the Marketplace or
 [click this redirection](https://my.home-assistant.io/redirect/hacs_repository/?owner=hacs&repository=integration)
 to add it.
 
 ![image](https://user-images.githubusercontent.com/1504752/156879928-e81560e1-1c10-4daf-8c17-c1f0bba0828f.png)
 
-If you are not using HACS, you need add the files in
-`custom_components/zha_toolkit`. See
+If you are not using the Marketplace, you need to add the files in
+`custom_components/zha_toolkit` yourself. See
 [installNoHacsFromZip.sh](scripts/installNoHacsFromZip.sh) and
 [installNoHacsWithGit.sh](scripts/installNoHacsWithGit.sh) for possible
 procedures.
 
-## Enabling zha-toolkit
+## Adding zha-toolkit via the Integrations dashboard
 
-In all cases (HACS or manual), the ZHA Toolkit integration is only active
-on your Home Assistance instance after adding next line to
-`configuration.yaml`, and restarting Home Assistant.
+Once the files are in place (Marketplace or manual), add the integration
+from the UI — no changes to `configuration.yaml` are needed:
 
-```yaml
-zha_toolkit:
-```
+1. Go to **Settings > Devices & Services** and open the **Integrations**
+   tab.
+2. Click **Add integration**, search for "ZHA Toolkit" and select it.
+
+The ZHA Toolkit integration is active immediately; no restart of Home
+Assistant is required. (For existing setups, a legacy `zha_toolkit:` block
+in `configuration.yaml` is still imported automatically.)
 
 ## Setting permanent logging verbosity
 
@@ -2017,9 +2023,9 @@ options available in the UI interface, as well as internal structures that
 define the validation rules for the parameters.
 
 Most of the time this operation will be done automatically (when upgrading
-through HACS), but during development no version or file changes may be
-detected, and a manual update may be due for testing or accessing updated
-interfaces.
+through the Marketplace), but during development no version or file changes
+may be detected, and a manual update may be due for testing or accessing
+updated interfaces.
 
 ```yaml
 action: zha_toolkit.register_services
@@ -2188,8 +2194,9 @@ either available in the official `zigpy/zigpy_znp` repository or the
 The initial purpose of this fork was mainly to add custom attribute writes,
 custom reporting and more binding possibilities.
 
-The structure was then updated to be compliant with HACS integration so
-that the component can be easily added to a Home Assistant setup.
+The structure was then updated to be compliant with the Home Assistant
+Marketplace (formerly HACS) so that the component can be easily added to a
+Home Assistant setup.
 
 # License
 
