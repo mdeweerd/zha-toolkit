@@ -156,9 +156,9 @@ repos:
           - --show-error-codes
           - --show-error-context
         additional_dependencies:
-          - zigpy==2.5.1
+          - zigpy==2.5.2
           - types_aiofiles>=25.1.0.20261107
-          - types_pytz>=2026.6.0.20261122
+          - types_pytz>=2026.6.0.20261202
           # - cryptography==3.3.2  # Compatible/Available on cygwin
           #- homeassistant-stubs>=2023.1.7
           #- pydantic
