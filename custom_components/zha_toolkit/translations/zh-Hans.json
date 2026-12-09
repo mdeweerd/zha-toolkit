@@ -1055,6 +1055,16 @@
         }
       }
     },
+    "reconfigure": {
+      "name": "重新配置设备",
+      "description": "重新配置设备，相当于 ZHA 设备页面上「重新配置」按钮（设备操作）的、可在动作/自动化中调用的版本",
+      "fields": {
+        "ieee": {
+          "name": "设备引用",
+          "description": "要执行命令的节点的实体名称、设备名称或 IEEE 地址"
+        }
+      }
+    },
     "misc_settime": {
       "name": "设置时间",
       "description": "设置时间集群属性（时间、夏令时 - TimeStatus 除外）",

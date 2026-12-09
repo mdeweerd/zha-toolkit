@@ -90,6 +90,7 @@ ZHA Toolkit can also:
     - [`handle_join`: Handle join - rediscover device](#handle_join-handle-join---rediscover-device)
     - [`misc_reinitialize`: Reinitialize device](#misc_reinitialize-reinitialize-device)
     - [`misc_reinterview`: Re-interview device (ZHA "Reconfigure")](#misc_reinterview-re-interview-device-zha-reconfigure)
+    - [`reconfigure`: Reconfigure device (ZHA "Reconfigure" action)](#reconfigure-reconfigure-device-zha-reconfigure-action)
     - [`leave`](#leave)
     - [`rejoin`](#rejoin)
     - [`zdo_join_with_code`](#zdo_join_with_code)
@@ -1270,6 +1271,22 @@ result: false  # nothing changed, see the log for the reason
 
 Requires a zigpy version providing `Device.reinterview()`; the command
 fails with a clear error on older versions.
+
+### `reconfigure`: Reconfigure device (ZHA "Reconfigure" action)
+
+`reconfigure` is the action/automation-callable equivalent of the
+**Reconfigure** button (device action) on the ZHA device page (issue #311).
+It performs the same zigpy re-interview as
+[`misc_reinterview`](#misc_reinterview-re-interview-device-zha-reconfigure)
+and reports in `event_data.result` whether the device was actually
+replaced.
+
+```yaml
+action: zha_toolkit.reconfigure
+data:
+  # Reference of the device that should be reconfigured
+  ieee: 00:12:4b:00:22:08:ed:1a
+```
 
 ### `leave`
 

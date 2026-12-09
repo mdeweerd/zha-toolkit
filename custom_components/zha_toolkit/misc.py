@@ -247,6 +247,22 @@ async def misc_reinterview(
     event_data["result"] = app.devices.get(dev.ieee) is not dev
 
 
+async def reconfigure(
+    app, listener, ieee, cmd, data, service, params, event_data
+):
+    """Reconfigure a device (issue #311).
+
+    Action/automation-callable equivalent of the "Reconfigure" button on
+    the ZHA device page: delegates to `misc_reinterview`, which performs
+    the same zigpy re-interview the ZHA UI triggers.
+
+    ieee -- ieee of the device
+    """
+    return await misc_reinterview(
+        app, listener, ieee, cmd, data, service, params, event_data
+    )
+
+
 async def misc_settime(
     app, listener, ieee, cmd, data, service, params, event_data
 ):

@@ -1827,6 +1827,25 @@ misc_reinterview:
       selector:
         entity:
           integration: zha
+reconfigure:
+  name: Reconfigure Device
+  description: >-
+    Reconfigure a device, the action/automation-callable equivalent of the
+    "Reconfigure" button (device action) on the ZHA device page. Zigpy
+    rediscovers the endpoints, clusters and model info, then swaps the
+    device in place, and ZHA re-establishes bindings and attribute
+    reporting. The device keeps its NWK and its entity ids.
+  fields:
+    ieee:
+      name: Device Reference
+      description: >-
+        Entity name, device name, or IEEE address of the node to execute
+        command
+      example: 00:0d:6f:00:05:7d:2d:34
+      required: true
+      selector:
+        entity:
+          integration: zha
 misc_settime:
   name: Set Time
   description: Set Time Cluster attributes (Time, DST - except TimeStatus)

@@ -438,6 +438,14 @@ SERVICE_SCHEMAS = {
         },
         extra=vol.ALLOW_EXTRA,
     ),
+    S.RECONFIGURE: vol.Schema(
+        {
+            vol.Required(ATTR_IEEE): vol.Any(
+                cv.entity_id_or_uuid, t.EUI64.convert
+            ),
+        },
+        extra=vol.ALLOW_EXTRA,
+    ),
     S.REJOIN: vol.Schema(
         {
             vol.Required(ATTR_IEEE): vol.Any(
@@ -629,6 +637,7 @@ CMD_TO_INTERNAL_MAP = {
     S.HANDLE_JOIN: ["misc", S.HANDLE_JOIN],
     S.IEEE_PING: ["zdo", S.IEEE_PING],
     S.LEAVE: ["zdo", S.LEAVE],
+    S.RECONFIGURE: ["misc", S.RECONFIGURE],
     S.REJOIN: ["misc", S.REJOIN],
     S.REMOVE_ALL_GROUPS: ["groups", S.REMOVE_ALL_GROUPS],
     S.REMOVE_FROM_GROUP: ["groups", S.REMOVE_FROM_GROUP],

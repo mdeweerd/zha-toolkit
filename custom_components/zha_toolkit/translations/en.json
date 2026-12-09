@@ -1055,6 +1055,16 @@
         }
       }
     },
+    "reconfigure": {
+      "name": "Reconfigure Device",
+      "description": "Reconfigure a device, the action/automation-callable equivalent of the Reconfigure button (device action) on the ZHA device page",
+      "fields": {
+        "ieee": {
+          "name": "Device Reference",
+          "description": "Entity name, device name, or IEEE address of the node to execute command"
+        }
+      }
+    },
     "misc_settime": {
       "name": "Set Time",
       "description": "Set Time Cluster attributes (Time, DST - except TimeStatus)",

@@ -1055,6 +1055,16 @@
         }
       }
     },
+    "reconfigure": {
+      "name": "重新設定裝置",
+      "description": "重新設定裝置，相當於 ZHA 裝置頁面上「重新設定」按鈕（裝置動作）的版本，可在動作/自動化中呼叫",
+      "fields": {
+        "ieee": {
+          "name": "裝置參照",
+          "description": "要執行指令的節點之實體名稱、裝置名稱或 IEEE 位址"
+        }
+      }
+    },
     "misc_settime": {
       "name": "設定時間",
       "description": "設定時間叢集屬性（時間、DST，不含 TimeStatus）",

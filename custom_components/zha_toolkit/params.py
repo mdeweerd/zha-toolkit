@@ -83,6 +83,7 @@ class SERVICE_consts:  # pylint: disable=too-few-public-methods
     MISC_SETTIME = "misc_settime"
     OTA_NOTIFY = "ota_notify"
     REJOIN = "rejoin"
+    RECONFIGURE = "reconfigure"
     REGISTER_SERVICES = "register_services"
     REMOVE_ALL_GROUPS = "remove_all_groups"
     REMOVE_FROM_GROUP = "remove_from_group"
