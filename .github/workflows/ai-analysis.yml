@@ -43,29 +43,64 @@ jobs:
           NUMBER=$(jq -r '.issue.number // .pull_request.number' "${EVENT}")
           TITLE=$(jq -r '.issue.title // .pull_request.title' "${EVENT}")
           BODY=$(jq -r '.issue.body // .pull_request.body // ""' "${EVENT}")
+          KIND=$(jq -r 'if .issue then "issue" else "pull_request" end' "${EVENT}")
+          AUTHOR=$(jq -r '.issue.user.login // .pull_request.user.login // ""' "${EVENT}")
 
-          SYSTEM=$(printf '%s\n' \
-              'You analyze a bug report, feature request or pull request' \
-              'description against this reporting contract:' \
-              '- telegraphic: short sentences, technical facts only,' \
-              '  no pleasantries' \
-              '- minimal reproduction first: exact commands, exact' \
-              '  versions, observed vs expected, each in code blocks' \
-              '- a proposed solution is expected and must pin the' \
-              '  exact lines of the analyzed version with permalinks' \
-              '  (commit sha with a line fragment, never a branch)' \
-              '- no speculation on cause or intent, no "me too",' \
-              '  a feature request needs a demonstrated use case' \
-              'Answer in the same telegraphic style, plain markdown,' \
-              'exactly two parts:' \
-              '1. ONE sentence concluding whether the report is' \
-              '   actionable as-is; name what is missing or violates' \
-              '   the contract in that sentence.' \
-              '2. The description of the report per the contract:' \
-              '   symptom, reproduction, versions, expected, proposed' \
-              '   solution with pinned permalinks, use case when' \
-              '   relevant. State what is present and what is' \
-              '   missing. Nothing else, no advice, no hedging.')
+          # a bot pull request (dependabot, renovate...) carries its own
+          # structured message; the reporting contract does not apply
+          if [ "${KIND}" = "pull_request" ] && [[ "${AUTHOR}" == *'[bot]' ]]; then
+              echo "Pull request by ${AUTHOR}: bot author, no analysis."
+              exit 0
+          fi
+
+          if [ "${KIND}" = "pull_request" ]; then
+              SYSTEM=$(printf '%s\n' \
+                  'You analyze a pull request description against this' \
+                  'PR contract:' \
+                  '- telegraphic: short sentences, technical facts' \
+                  '  only, no pleasantries' \
+                  '- what and why: one sentence, the defect or missing' \
+                  '  behavior' \
+                  '- reproduction, only for a defect fix: exact commands,' \
+                  '  exact versions, observed vs expected, code blocks' \
+                  '- change: what changed, permalinks to the exact base' \
+                  '  lines (commit sha with a line fragment) and the' \
+                  '  corresponding new lines' \
+                  '- tests: the test that fails without the change' \
+                  '- no speculation on cause or intent' \
+                  'Answer in the same telegraphic style, plain markdown,' \
+                  'exactly two parts:' \
+                  '1. ONE sentence concluding whether the description is' \
+                  '   complete as-is; name what is missing in that' \
+                  '   sentence.' \
+                  '2. The description of the pull request per the' \
+                  '   contract: what and why, reproduction when relevant,' \
+                  '   change, tests. State what is present and what is' \
+                  '   missing. Nothing else, no advice, no hedging.')
+          else
+              SYSTEM=$(printf '%s\n' \
+                  'You analyze a bug report or feature request' \
+                  'description against this reporting contract:' \
+                  '- telegraphic: short sentences, technical facts only,' \
+                  '  no pleasantries' \
+                  '- minimal reproduction first: exact commands, exact' \
+                  '  versions, observed vs expected, each in code blocks' \
+                  '- a proposed solution is expected and must pin the' \
+                  '  exact lines of the analyzed version with permalinks' \
+                  '  (commit sha with a line fragment, never a branch)' \
+                  '- no speculation on cause or intent, no "me too",' \
+                  '  a feature request needs a demonstrated use case' \
+                  'Answer in the same telegraphic style, plain markdown,' \
+                  'exactly two parts:' \
+                  '1. ONE sentence concluding whether the report is' \
+                  '   actionable as-is; name what is missing or violates' \
+                  '   the contract in that sentence.' \
+                  '2. The description of the report per the contract:' \
+                  '   symptom, reproduction, versions, expected, proposed' \
+                  '   solution with pinned permalinks, use case when' \
+                  '   relevant. State what is present and what is' \
+                  '   missing. Nothing else, no advice, no hedging.')
+          fi
 
           payload=$(jq -n \
               --arg model "${MODEL}" \
