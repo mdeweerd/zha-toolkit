@@ -9,6 +9,27 @@ from .params import INTERNAL_PARAMS as p
 LOGGER = logging.getLogger(__name__)
 
 
+def _literal_safe(value: Any) -> Any:
+    """Deep-convert *value* to types that survive template re-parsing.
+
+    HA renders ``{{ ... }}`` templates to a string and then applies
+    ``ast.literal_eval`` (``Template.async_render(parse_result=True)``),
+    so data returned in a service response must only contain plain
+    literals (str/int/float/bool/None/list/dict).  ``zha_device_info``
+    contains non-literal values such as zigpy's zigbee_signature object
+    and the DeviceType enum; their ``str()`` is not a Python literal, so
+    ``for_each: "{{ dev_data.devices }}"`` would receive a plain string
+    and abort with "must be a list of items" (issue #288).
+    """
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, dict):
+        return {str(k): _literal_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_literal_safe(v) for v in value]
+    return str(value)
+
+
 async def zha_devices(
     app, listener, ieee, cmd, data, service, params, event_data
 ):
@@ -57,7 +78,10 @@ async def zha_devices(
     # Set default value for 'devices' in event_data,
     # may be slimmed down.  Ensures that devices is set in case
     # an exception occurs.
-    event_data["devices"] = devices
+    # Normalized to literal-safe types so the response can be re-parsed
+    # by HA templates (e.g. for_each) -- the raw 'devices' list above is
+    # still used for CSV output below.
+    event_data["devices"] = [_literal_safe(d) for d in devices]
     event_data["selectDeviceFields"] = selectDeviceFields
 
     if params[p.CSV_LABEL] is not None and isinstance(
@@ -120,7 +144,7 @@ async def zha_devices(
                     listener=listener,
                 )
         if selectDeviceFields:
-            event_data["devices"] = slimmedDevices
+            event_data["devices"] = [_literal_safe(d) for d in slimmedDevices]
 
     if params[p.JSON_OUT] is not None:
         timeStamp = None
