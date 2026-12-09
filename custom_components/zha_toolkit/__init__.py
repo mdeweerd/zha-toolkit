@@ -714,7 +714,7 @@ async def register_services(hass):  # noqa: C901
             module = importlib.import_module(mod_path)
         except ImportError as err:
             LOGGER.error("Couldn't load %s module: %s", DOMAIN, err)
-            return
+            return None
 
         # Disabled reloading ourselves because of "non-blocking" requirements by HA
         # module, currentVersion = await _reload_module(hass)
@@ -908,21 +908,21 @@ async def command_handler_default(
         importlib.reload(user)
 
         handler = getattr(user, cmd)
-        await handler(
+        return await handler(
             app, listener, ieee, cmd, data, service, params, event_data
         )
-    else:
-        from . import default
 
-        importlib.reload(default)
+    from . import default
 
-        # Use default handler for generic command loading
-        if cmd in CMD_TO_INTERNAL_MAP:
-            cmd = CMD_TO_INTERNAL_MAP.get(cmd)
+    importlib.reload(default)
 
-        return await default.default(
-            app, listener, ieee, cmd, data, service, params, event_data
-        )
+    # Use default handler for generic command loading
+    if cmd in CMD_TO_INTERNAL_MAP:
+        cmd = CMD_TO_INTERNAL_MAP.get(cmd)
+
+    return await default.default(
+        app, listener, ieee, cmd, data, service, params, event_data
+    )
 
 
 def reload_services_yaml(hass):
