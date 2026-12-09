@@ -18,9 +18,17 @@ from homeassistant.core import HomeAssistant
 try:
     from homeassistant.components.zha import Gateway as ZHAGateway
 except ImportError:
-    from homeassistant.components.zha.core.gateway import ZHAGateway
+    try:
+        from homeassistant.components.zha.core.gateway import ZHAGateway
+    except ImportError:
+        # zha library not importable (e.g. minimal test environment);
+        # ZHAGateway is only used for type annotations.
+        ZHAGateway = typing.Any
 
-from homeassistant.components import zha
+try:
+    from homeassistant.components import zha
+except ImportError:
+    zha = None
 
 try:
     from homeassistant.components.zha import helpers as zha_helpers

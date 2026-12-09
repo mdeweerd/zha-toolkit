@@ -11,7 +11,12 @@ from homeassistant.config_entries import ConfigEntry
 try:
     from homeassistant.components.zha import Gateway as ZHAGateway
 except ImportError:
-    from homeassistant.components.zha.core.gateway import ZHAGateway
+    try:
+        from homeassistant.components.zha.core.gateway import ZHAGateway
+    except ImportError:
+        # zha library not importable (e.g. minimal test environment);
+        # ZHAGateway is only used for type annotations.
+        ZHAGateway = Any
 
 from homeassistant.util import dt as dt_util
 from zigpy import types as t
@@ -655,6 +660,27 @@ async def async_setup(hass, config):
         # Ignore if the value is not set
         pass
 
+    LOGGER.debug("Setup services from async_setup")
+    return await _async_setup_toolkit(hass)
+
+
+async def async_setup_entry(hass, config_entry: ConfigEntry):
+    """Set up ZHA Toolkit from a config entry (UI configuration)."""
+    LOGGER.debug("Setup services from async_setup_entry")
+    return await _async_setup_toolkit(hass)
+
+
+async def async_unload_entry(hass, config_entry: ConfigEntry):
+    """Unload a config entry: remove all registered toolkit services."""
+    for service in SERVICE_SCHEMAS:
+        hass.services.async_remove(DOMAIN, service)
+    if DOMAIN in hass.data:
+        hass.data[DOMAIN]["services_registered"] = False
+    return True
+
+
+async def _async_setup_toolkit(hass):
+    """Shared setup for YAML and config entry paths."""
     try:
         if hass.data["zha"] is None:
             LOGGER.error(
@@ -671,10 +697,19 @@ async def async_setup(hass, config):
         )
         return True
 
-    LOGGER.debug("Setup services from async_setup")
-    await register_services(hass)
-
+    await _register_services_once(hass)
     return True
+
+
+async def _register_services_once(hass):
+    """Register the toolkit services only once, even when both a YAML
+    configuration and a config entry are present."""
+    hass.data.setdefault(DOMAIN, {})
+    if hass.data[DOMAIN].get("services_registered"):
+        LOGGER.debug("zha_toolkit services already registered")
+        return
+    await register_services(hass)
+    hass.data[DOMAIN]["services_registered"] = True
 
 
 async def register_services(hass):  # noqa: C901
@@ -996,7 +1031,7 @@ async def async_migrate_entry(hass, config_entry: ConfigEntry):
     hass.config_entries.async_update_entry(
         config_entry,
         data=new_data,
-        minor_version=CF.MIN_VERSION,
+        minor_version=CF.MINOR_VERSION,
         version=CF.VERSION,
     )
 

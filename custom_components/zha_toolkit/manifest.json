@@ -2,6 +2,7 @@
   "domain": "zha_toolkit",
   "name": "ZHA \ud83e\uddf0 Toolkit",
   "codeowners": ["@mdeweerd"],
+  "config_flow": true,
   "dependencies": ["zha"],
   "documentation": "https://github.com/mdeweerd/zha-toolkit",
   "iot_class": "local_polling",
