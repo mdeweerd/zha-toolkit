@@ -12,7 +12,7 @@ license: MIT
 allowed-tools: Read Write Edit Bash Grep Glob
 metadata:
   author: mdeweerd
-  version: "1.3"
+  version: "1.5"
   domain: devops
   complexity: intermediate
   language: multi
@@ -213,7 +213,51 @@ Step 7).
 
 ```bash
 gh api repos/<owner>/<repo>/releases \
-  --jq '.[] | select(.draft) | .body'
+  --jq '.[] | select(.draft) | .body' > notes.md
+```
+
+**Filter bot PRs from the notes:** release-drafter includes dependabot and
+github-actions PRs (stats updates, dependency bumps). Strip their entries
+from the changes list and their mentions in the thank-you section — they
+add noise for users and bots don't need credit:
+
+```bash
+cat > /tmp/clean_notes.py << 'PYEOF'
+import re
+
+with open('notes.md') as f:
+    lines = f.readlines()
+
+out = []
+for line in lines:
+    stripped = line.strip()
+    # Strip bot PR entries from changes list
+    if re.match(r'^- #', stripped) and re.search(r'(dependabot|github-actions)\[bot\]', stripped):
+        continue
+    # Clean thank-you contributor line
+    if stripped.startswith('@'):
+        m = re.match(r'^(.*?)\s+and\s+(@\S+)\s*$', stripped)
+        if m:
+            head, last = m.group(1), m.group(2)
+            parts = [p.strip() for p in head.split(',')] + [last]
+        else:
+            parts = [p.strip() for p in stripped.split(',')]
+        kept = [p for p in parts if p and 'bot]' not in p and p != 'github-actions']
+        if kept:
+            if len(kept) == 1:
+                line = kept[0] + '\n'
+            elif len(kept) == 2:
+                line = f'{kept[0]} and {kept[1]}\n'
+            else:
+                line = ', '.join(kept[:-1]) + f' and {kept[-1]}\n'
+        else:
+            line = '\n'
+    out.append(line)
+
+with open('notes.md', 'w') as f:
+    f.write(''.join(out))
+PYEOF
+python3 /tmp/clean_notes.py
 ```
 
 The push to `main` in Step 5 has already triggered the release-drafter, which
@@ -242,8 +286,9 @@ payload, so fields are snake_case (`published_at`, not `publishedAt`):
 ```bash
 since=$(gh api repos/<owner>/<repo>/releases \
   --jq '[.[] | select((.draft | not) and (.published_at != null))] | sort_by(.published_at) | last | .published_at' | cut -dT -f1)
-gh pr list --state merged --base main --limit 50 --search "merged:>=$since" \
-  --json number,title,url
+# Exclude bot authors when generating notes manually
+gh pr list --state merged --base main --limit 50 --search "merged:>=$since -author:dependabot[bot] -author:github-actions[bot]" \
+  --json number,title,url,author
 ```
 
 Careful: "last published release" is not simply "latest tag" — a tag can
@@ -380,7 +425,7 @@ Write the body to a file first (or use `--body-file`): a shell double-quoted
 - [ ] Release has a title with a short meaningful English subject: `gh release view "v<X.Y.Z>" --json name` returns e.g. `v<X.Y.Z> 🧰 Fix <what>` — not just the version + icon, and not the bare tag
 - [ ] The `release.yml` run bound to the tag (event `release`, head SHA = `$squash_sha`) completed with success and `zha-toolkit.zip` is attached
 - [ ] Zip manifest shows `version` = full tag name (with `v` prefix) and the intended `requirements`
-- [ ] Release notes cover all changes since the last published release, with the merged PR under the matching category
+- [ ] Release notes cover all human-initiated changes since the last published release (bot PRs from dependabot/github-actions stripped), with the merged PR under the matching category
 - [ ] Linked issue is closed with a comment referencing the PR and release
 - [ ] The reporter is thanked and invited to test the release (comment mentions the version)
 - [ ] No draft targets the just-published version: `gh api repos/<owner>/<repo>/releases --jq '[.[] | select(.draft) | .tag_name]'` (the next version's draft appears after the tag push triggers the stats workflow's commit to `main`)
