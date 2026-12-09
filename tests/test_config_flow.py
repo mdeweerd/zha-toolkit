@@ -145,6 +145,39 @@ async def test_setup_entry_without_zha_skips_registration(
 
 
 @pytest.mark.asyncio
+async def test_yaml_setup_creates_entry_and_survives_restart(
+    hass: HomeAssistant,
+):
+    """End-to-end user scenario: the legacy 'zha_toolkit:' YAML block must
+    create a config entry via the import flow, and the entry must keep the
+    toolkit enabled after the YAML block is removed and HA restarts."""
+    hass.data["zha"] = mock.Mock()
+
+    # First boot with the legacy YAML block present
+    assert await toolkit.async_setup(hass, {DOMAIN: {}}) is True
+    await hass.async_block_till_done()
+
+    entries = hass.config_entries.async_entries(DOMAIN)
+    assert len(entries) == 1
+    assert entries[0].unique_id == DOMAIN
+
+    # Simulated restart without the YAML block: no new entry is created,
+    # the existing one is kept
+    assert await toolkit.async_setup(hass, {}) is True
+    await hass.async_block_till_done()
+    entries = hass.config_entries.async_entries(DOMAIN)
+    assert len(entries) == 1
+    assert entries[0].unique_id == DOMAIN
+
+    # The persisted entry keeps the toolkit enabled
+    entry = entries[0]
+    assert await toolkit.async_setup_entry(hass, entry) is True
+    assert hass.services.has_service(DOMAIN, "execute")
+    for service in list(toolkit.SERVICE_SCHEMAS)[:3]:
+        assert hass.services.has_service(DOMAIN, service)
+
+
+@pytest.mark.asyncio
 async def test_unload_entry_removes_services(hass: HomeAssistant):
     """async_unload_entry removes all toolkit services (issue #14)."""
     hass.data["zha"] = mock.Mock()

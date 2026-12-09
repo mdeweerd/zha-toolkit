@@ -6,6 +6,7 @@ from typing import Any, Optional
 
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
+from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry
 
 try:
@@ -647,6 +648,17 @@ async def async_setup(hass, config):
     if DOMAIN not in config:
         return True
 
+    # Start an import flow so the legacy 'zha_toolkit:' YAML block is
+    # migrated to a config entry (current HA core no longer auto-imports
+    # YAML; integrations must trigger SOURCE_IMPORT themselves).
+    hass.async_create_task(
+        hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": config_entries.SOURCE_IMPORT},
+            data=config[DOMAIN],
+        )
+    )
+
     try:
         global DEFAULT_OTAU  # pylint: disable=global-statement
         DEFAULT_OTAU = os.path.join(
@@ -940,7 +952,7 @@ async def command_handler_default(
         # User library in 'local' directory (user.py)
 
         LOGGER.debug("Import user path")
-        from .local import user
+        user = importlib.import_module(".local.user", package=__package__)
 
         importlib.reload(user)
 
