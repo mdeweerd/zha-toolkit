@@ -81,6 +81,7 @@ ZHA Toolkit can also:
     - [`bind_ieee`: Bind matching cluster to another device](#bind_ieee-bind-matching-cluster-to-another-device)
     - [`binds_get`: Get binding table from the device](#binds_get-get-binding-table-from-the-device)
     - [`binds_remove_all`: Remove all device to device bindings](#binds_remove_all-remove-all-device-to-device-bindings)
+      - [Response and event data](#response-and-event-data)
     - [`unbind_coordinator`: Remove all bindings to the coordinator](#unbind_coordinator-remove-all-bindings-to-the-coordinator)
   - [`conf_report`: Configure reporting](#conf_report-configure-reporting)
   - [`conf_report_read`: Read configured reporting](#conf_report_read-read-configured-reporting)
@@ -983,6 +984,85 @@ data:
   # cluster: [0x0006, 0x0300]
   # Optional
   tries: 100
+```
+
+#### Response and event data
+
+The `event_done` event and the service response for `binds_remove_all`
+contain the generic fields described in [Response data](#response-data) and
+[Events](#events) — `ieee_org`, `ieee`, `command`, `command_data`,
+`start_time`, `errors`, `params`, `success`, `replies` — plus a
+command-specific `result` object.
+
+- `ieee_org` is the `ieee` parameter as passed (e.g. an entity id), and
+  `ieee` is the resolved IEEE address of the source device.
+- `command_data` is the target reference as passed (e.g. the target entity
+  id or IEEE address), or `null` when all bindings are removed.
+- `replies` contains the raw ZDO replies received from the device.
+- `success` is `true` when no bindings were skipped — the number of removed
+  bindings does not affect it. It is only `false` when unsupported bindings
+  were skipped.
+
+`result` groups the bindings by outcome:
+
+- `removed`: bindings that were successfully removed from the device.
+- `skipped`: bindings that could not be removed (e.g. unsupported address
+  mode); their presence makes `success` `false`.
+- `ignored`: bindings that were intentionally left untouched.
+
+Each entry in those lists is a dict with the source endpoint, the cluster,
+and the destination:
+
+```json
+{
+  "src": "00:15:8d:00:04:7b:83:69",
+  "src_ep": 1,
+  "cluster_id": "0x0006",
+  "dst": {
+    "addrmode": 3,
+    "dst_ieee": "00:12:4b:00:01:6a:41:0c",
+    "dst_ep": 1
+  }
+}
+```
+
+For a group-addressed binding, `dst` contains `addrmode: 1` and `group`
+instead:
+
+```json
+{
+  "src": "00:15:8d:00:04:7b:83:69",
+  "src_ep": 1,
+  "cluster_id": "0x0006",
+  "dst": {
+    "addrmode": 1,
+    "group": "0x1234"
+  }
+}
+```
+
+The real target IEEE of each binding is available per entry as
+`result.*[].dst.dst_ieee`, so an automation can compare the target it
+intended to unbind against the `removed`/`skipped` lists. A full `result`
+example:
+
+```json
+"result": {
+  "removed": [
+    {
+      "src": "00:15:8d:00:04:7b:83:69",
+      "src_ep": 1,
+      "cluster_id": "0x0006",
+      "dst": {
+        "addrmode": 3,
+        "dst_ieee": "00:12:4b:00:01:6a:41:0c",
+        "dst_ep": 1
+      }
+    }
+  ],
+  "skipped": [],
+  "ignored": []
+}
 ```
 
 ### `unbind_coordinator`: Remove all bindings to the coordinator
@@ -1925,6 +2005,10 @@ shows how a new method available since Home Assistant 2023.7 that allows us
 to avoid the complexity of event_data by using the response from the
 zha-toolkit service.
 
+See [script_set_last_seen.yaml](examples/script_set_last_seen.yaml) for an
+example that uses the `zha_devices` response data to set the `last_seen`
+attribute on all entities of ZHA end devices.
+
 ### `register_services`: Reregister ZHA-Toolkit services
 
 The services may have evolved after an update of the code and calling
@@ -1970,6 +2054,10 @@ service code is entered which is incompatible with this functionality.
 
 This is not strictly a `zha` specific tool, but useful in some scripting
 situations.
+
+See [script_set_last_seen.yaml](examples/script_set_last_seen.yaml) for an
+example that uses `ha_set_state` to set the `last_seen` attribute on the
+entities of ZHA end devices.
 
 ### `misc_energy_scan`: Perform an energy scan
 

@@ -1,0 +1,28 @@
+---
+alias: zha last seen attribute
+description: Set the last seen attribute on all entities of ZHA end devices
+trigger:
+  - trigger: time_pattern
+    seconds: "5"
+condition: []
+action:
+  - action: zha_toolkit.zha_devices
+    response_variable: dev_data
+    data:
+      command_data: [last_seen, device_type, entities]
+  - repeat:
+      for_each: "{{ dev_data.devices }}"
+      sequence:
+        - condition: template
+          value_template: "{{ repeat.item.device_type == 'EndDevice' }}"
+        - variables:
+            last_seen: "{{ repeat.item.last_seen }}"
+        - repeat:
+            for_each: "{{ repeat.item.entities }}"
+            sequence:
+              - action: zha_toolkit.ha_set_state
+                data:
+                  attr_val: "{{ last_seen }}"
+                  state_id: "{{ repeat.item.entity_id }}"
+                  state_attr: last_seen
+mode: single

@@ -32,6 +32,15 @@
   Script to configure a Thermometer to report every 5 minutes or when
   temperature changed by 0.2°C.
 
+## Set the `last_seen` attribute on ZHA end device entities
+
+- `script_set_last_seen.yaml`:\
+  Automation that loops every 5 seconds over the ZHA devices (using
+  `zha_devices` with `response_variable`) and sets the `last_seen`
+  attribute on every entity of each end device with `ha_set_state`.\
+  Based on the automation shared in
+  [issue #223](https://github.com/mdeweerd/zha-toolkit/issues/223).
+
 ## Download firmware from different sources.
 
 See `fetchOTAfw.sh` for instructions. The download functionality is now
