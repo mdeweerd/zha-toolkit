@@ -845,6 +845,8 @@ async def register_services(hass):  # noqa: C901
 
                 return handler_result
 
+        return None
+
     # Set up all service schemas
     for key, value in SERVICE_SCHEMAS.items():
         value.extend(COMMON_SCHEMA)
