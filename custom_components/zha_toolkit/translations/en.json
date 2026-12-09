@@ -1,4 +1,15 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Enable ZHA Toolkit",
+        "description": "Enable the ZHA Toolkit integration. This registers the zha_toolkit services. Remove any 'zha_toolkit:' block from configuration.yaml."
+      }
+    },
+    "abort": {
+      "already_configured": "ZHA Toolkit is already configured. Only a single instance is supported."
+    }
+  },
   "services": {
     "execute": {
       "name": "Execute any zha toolkit service",
