@@ -240,8 +240,8 @@ Choose the generic service `zha_toolkit.execute`, or the more convenient
 specific service `zha_toolkit.<COMMAND>`.\
 Most parameters can be set from the UI. In some cases you may want to
 switch to YAML entry: you get more flexibility, and all parameters fit in
-your browser view. The UI makes it easier to select the entity. You can
-switch back and forth.
+your browser view. The UI makes it easier to select the entity, and you
+can switch back and forth.
 
 There are several examples below for different commands. You can copy/paste
 them to start from.
@@ -310,7 +310,7 @@ values for its current state, such as on/off status or temperature
 readings.\
 Attributes are grouped into clusters, which are reusable sets of features.\
 Clusters represent things like on/off state, color control, temperature
-measurement, energy metering, and more.
+measurement and energy metering.
 
 In practice, clusters are defined on endpoints, and each attribute has a
 unique address consisting of the IEEE address (a 64-bit number), the
@@ -318,7 +318,7 @@ endpoint ID (a byte), the cluster ID (a two byte word), and the attribute
 ID (a two byte word as well).
 
 Attributes have different types, such as boolean, unsigned and signed byte,
-arrays, timestamps, and more. In most cases, the attribute type can be
+arrays and timestamps. In most cases, the attribute type can be
 determined automatically by tools like zha-toolkit and ZHA.
 
 The Zigbee Cluster Library (ZCL) document defines standard attributes and
@@ -326,8 +326,8 @@ their organization in clusters. Manufacturers also have the freedom to add
 their own attributes that are not defined in the ZCL.
 
 Commands and attribute read/write operations are typically initiated from
-the coordinator. However, Zigbee devices can also send commands to other
-devices, like a switch instructing a light bulb to turn on or off.
+the coordinator. Zigbee devices can also send commands to other devices,
+like a switch instructing a light bulb to turn on or off.
 
 To avoid excessive network traffic caused by constantly polling devices for
 their internal state, devices can be configured to report their state
@@ -353,7 +353,7 @@ messages for battery-powered devices that wake up periodically. Messages
 are typically stored for around 6 seconds.
 
 Battery-powered devices are considered "sleepy" devices because they
-conserve energy by sleeping most of the time. However, this can lead to
+conserve energy by sleeping most of the time. This can lead to
 data requests and commands being lost if the device is asleep when they are
 sent. To ensure successful communication, requests may need to be actively
 repeated until the sleepy device wakes up and responds.
@@ -386,8 +386,8 @@ these integrations and libraries.
   some point. ZHA-Toolkit does not autonomously listen in on Zigbee
   messages to generate Home Assistant events, but you can use it to poll
   devices and update state values directly, or to send commands that you
-  cannot send through ZHA. ZHA-Toolkit can help with diagnostics and
-  device configurations.
+  cannot send through ZHA. ZHA-Toolkit also helps with diagnostics and
+  with the configuration of devices.
 
 # Common options
 
@@ -750,7 +750,7 @@ Before and after writing, the value is read from the attribute. If debug
 logging is active, this will be visible in the `home-assistant.log`. The
 last read can be written to a state.
 
-Note that the format/typing of the value for `attr_val` depends on the
+The format/typing of the value for `attr_val` depends on the
 attribute type. `uint*`, `int*` and `enum*` types can be specified as
 numbers, most other types must be specified as an array of bytes or a
 string. If you are not sure how to represent the value, you could do an
@@ -800,9 +800,9 @@ data:
 In case a ZCL Array type needs to be written, `attr_val` must be provided
 as a raw sequence of bytes. You are responsible to generate a sequence
 that complies with the ZCL spec.\
-The following example illustrates the configuration of Ubisys C4 (see
-[the device manual](https://www.ubisys.de/wp-content/uploads/ubisys-c4-technical-reference.pdf)
-\- section 7.8.5.2. InputActions Attribute - example):
+The following example illustrates the configuration of Ubisys C4
+(section 7.8.5.2 "InputActions Attribute" example in
+[the device manual](https://www.ubisys.de/wp-content/uploads/ubisys-c4-technical-reference.pdf)):
 
 ```yaml
 action: zha_toolkit.attr_write
@@ -878,7 +878,7 @@ The toolkit implements a read after each write (it is not disabled by the
 `read_after_write` parameter in this example), so it will write the
 temperature value to the state `sensor.tgt_temperature`.
 
-Note that a template is evaluated before calling the service. The
+A template is evaluated before calling the service. The
 `read_before_write` read cannot influence the attribute to write during
 the same service call, even though it updates the attribute. The read
 before write could still be useful if you want to track updates in history
@@ -1099,7 +1099,7 @@ Set the minimum and maximum delay between two reports and set the level of
 change required to report a value (before the maximum delay is expired).
 
 This example configures Temperature reporting on a SonOff SNZB-02
-(eWeLink/TH01). Note that on some devices you (may) need to press the
+(eWeLink/TH01). On some devices you (may) need to press the
 button on the thermometer just after requesting the command (it is a sleepy
 device and does not wake up often). With a temperature sensor, it may be
 more appropriate to use a high temperature rise to force it to report the
@@ -1557,7 +1557,7 @@ ZigBee Cluster Library Frame
 ### `zcl_cmd` Example: Pass keyword arguments
 
 `kwargs` allows passing arbitrary keyword arguments to the underlying ZHA
-cluster command handler. For instance, this enables sending an IR remote
+cluster command handler. This enables, for instance, sending an IR remote
 code to the cluster command handler in the Tuya TS1201 quirk (see
 https://github.com/ferehcarb/zha-device-handlers/blob/fd90c398bd746df22a5cd55e53cd3134fbd7e009/zhaquirks/tuya/ts1201.py#L125).
 
@@ -1837,7 +1837,7 @@ The procedure should be:
 5. Check the logs (currently the `pre_shutdown` call failed for the first
    successful test, but that is not critical).
 6. Restart HA
-7. Check that everything is ok.
+7. Check that everything is still ok after HA has restarted.
 
 **NOTES :**
 
@@ -1915,7 +1915,7 @@ restarting Home Assistant. It can use the already available firmware
 images, or download them using
 [Koenkk/zigbee-OTA](https://github.com/Koenkk/zigbee-OTA)'s list and
 resources. It also notifies the device that it should issue a request to be
-updated. That launches the update process.
+updated, which launches the update process.
 
 `OTA` is the acronym for "Over the Air" and we implicitly add "update" or
 "upgrade".
@@ -1933,7 +1933,7 @@ Prior to notifying the device, `ota_notify` will request all image
 providers to update the list of available images. By default, this is only
 done on startup, so when you add a new image to your local directory or
 when a new update is available from a third party, you would have to
-restart HA. With `ota_notify`, no restart is required.
+restart HA, but with `ota_notify` no restart is required.
 
 For details on how to setup your images sources, check the
 [zigpy wiki section](https://github.com/zigpy/zigpy/wiki/OTA-Device-Firmware-Updates#enabling-ota-updates).
@@ -2064,7 +2064,7 @@ entities of ZHA end devices.
 ### `misc_energy_scan`: Perform an energy scan
 
 Scan Zigbee channels for congestion level. The value is a percentage from
-zero to 100. A lower value is less congested.
+zero to 100, where a lower value means less congestion.
 
 This does not work with all coordinators. It was observed to work with a
 TI CC2530.
@@ -2078,8 +2078,8 @@ data:
 ```
 
 The values can vary quite a bit between scans. You can create helpers to
-store results which will allow you to see trends via the History tab. This
-automation runs each hour:
+store results which will allow you to see trends via the History tab. The
+example automation below runs each hour:
 
 ```yaml
   - id: zigbee_energy_scan
