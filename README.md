@@ -7,12 +7,12 @@
 [![Open ZHA-Toolkit inside your Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
 
 [ZHA Toolkit](https://github.com/mdeweerd/zha-toolkit) (Zigbee Home
-Assistant Toolkit) helps go beyond some limitations when using the
-[ZHA integration component](https://www.home-assistant.io/integrations/zha)
-in [Home Assistant](https://www.home-assistant.io/) (an open source home
-automation software). It does so by providing extra methods to execute
-Zigbee requests and helps bridge between ZHA functionality and Home
-Assistant.
+Assistant Toolkit) extends the
+[ZHA integration](https://www.home-assistant.io/integrations/zha) in
+[Home Assistant](https://www.home-assistant.io/), an open source home
+automation platform. It provides extra methods to execute Zigbee requests
+that ZHA does not offer, and helps bridge between ZHA functionality and
+Home Assistant.
 
 You can
 [add ZHA Toolkit to Home Assistant](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mdeweerd&repository=zha-toolkit&category=integration)
@@ -23,9 +23,9 @@ available in the Marketplace's default repository list.
 
 ## Purpose
 
-The purpose of ZHA Toolkit and its Home Assistant 'Services' feature, is to
-provide direct control over low-level zigbee commands provided in ZHA or
-Zigpy that are not otherwise available or too limited for some use cases.
+The purpose of ZHA Toolkit and its Home Assistant services is to provide
+direct control over the low-level Zigbee commands of ZHA or Zigpy that are
+not otherwise available, or too limited for some use cases.
 
 ZHA Toolkit can also:
 
@@ -36,9 +36,9 @@ ZHA Toolkit can also:
 - Provide access to some higher-level commands such as ZNP backup (and
   restore).
 
-- Make it easier to perform one-time operations where (some) Zigbee
-  knowledge is sufficient and avoid the need to understand the inner
-  workings of ZHA or Zigpy (methods, quirks, etc).
+- Make it easier to perform one-time operations when (some) Zigbee
+  knowledge is sufficient, and avoid the need to understand the inner
+  workings of ZHA or Zigpy (methods, quirks, etc.).
 
 - Download Firmware referenced in
   [Koenkk/zigbee-OTA](https://github.com/Koenkk/zigbee-OTA).
@@ -99,7 +99,7 @@ ZHA Toolkit can also:
     - [`zdo_join_with_code`](#zdo_join_with_code)
   - [`zcl_cmd`: Send a Cluster command](#zcl_cmd-send-a-cluster-command)
     - [`zcl_cmd` Example: Send `on` command to an OnOff Cluster.](#zcl_cmd-example-send-on-command-to-an-onoff-cluster)
-    - [`zcl_cmd` Example: Send `off` command to an OnOff Cluster:](#zcl_cmd-example-send-off-command-to-an-onoff-cluster)
+    - [`zcl_cmd` Example: Send `off` command to an OnOff Cluster](#zcl_cmd-example-send-off-command-to-an-onoff-cluster)
     - [`zcl_cmd` Example: "Store Scene"](#zcl_cmd-example-store-scene)
     - [`zcl_cmd` Example: "Recall Scene"](#zcl_cmd-example-recall-scene)
     - [`zcl_cmd` Example: "Add Scene"](#zcl_cmd-example-add-scene)
@@ -143,12 +143,12 @@ ZHA Toolkit can also:
 ## Installing zha-toolkit from the Marketplace
 
 ZHA Toolkit uses the Home Assistant Marketplace installation mechanism
-(formerly known as HACS — the Home Assistant Community Store). It is
+(formerly known as HACS, the Home Assistant Community Store). It is
 recommended to use the Marketplace, which also facilitates the installation
 of many other custom integrations.
 
-The Marketplace comes built into Home Assistant (since 2026.11) — there is
-nothing to add — see the
+The Marketplace comes built into Home Assistant (since 2026.11), so there
+is nothing to add. See the
 [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/).
 Open **Settings > Marketplace** and look for "ZHA Toolkit" to install it.
 
@@ -163,24 +163,23 @@ procedures.
 ## Adding zha-toolkit via the Integrations dashboard
 
 Once the files are in place (Marketplace or manual), add the integration
-from the UI — no changes to `configuration.yaml` are needed:
+from the UI. No changes to `configuration.yaml` are needed:
 
 1. Go to **Settings > Devices & Services** and open the **Integrations**
    tab.
 2. Click **Add integration**, search for "ZHA Toolkit" and select it.
 
-The ZHA Toolkit integration is active immediately; no restart of Home
+The ZHA Toolkit integration is active immediately. No restart of Home
 Assistant is required. (For existing setups, a legacy `zha_toolkit:` block
 in `configuration.yaml` is still imported automatically.)
 
 ## Setting permanent logging verbosity
 
-Before restarting, you may also want to enable debug verbosity.
-`zha-toolkit` isn't verbose when you use it occasionnaly. As it's a
-service, there is no really good way to inform the user about errors other
-than the log.
+You may also want to enable debug logging. ZHA Toolkit is not verbose when
+you use it occasionally. As it is a service, the log is the best way to
+inform you about errors.
 
-<a id="logging" />Logging will help verify that the commands you send have
+<a id="logging" />Logging helps you verify that the commands you send have
 the desired effect.
 
 Add/update the logger configuration (in the `configuration.yaml` file):
@@ -196,14 +195,14 @@ logger:
 
 ## Setting logger verbosity dynamically
 
-You can also change the log configuration dynamically by calling the
-`logger.setlevel` service. Example that sets the debug level for this
-`zha_toolkit` component and for `zigpy.zcl` (which helps to see some
-information about actual ZCL frames sent). This method allows you to enable
-debug logging only for a limited duration :
+You can also change the log level dynamically by calling the
+`logger.set_level` action. The example sets the debug level for the
+`zha_toolkit` integration and for `zigpy.zcl` (which helps to see
+information about the actual ZCL frames sent). This method allows you to
+enable debug logging only for a limited duration:
 
 ```yaml
-service: logger.set_level
+action: logger.set_level
 data:
   custom_components.zha_toolkit: debug
   zigpy.zcl: debug
@@ -211,38 +210,38 @@ data:
 
 # Automations
 
-This is a list (of 1) automation:
+Available automations:
 
 - DAILY BACKUP OF ZNP DONGLE:
   [![Open your Home Assistant instance and show the Daily Backup Blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fmdeweerd%2Fzha-toolkit%2Fdev%2Fblueprints%2Fbackup_znp.yaml)
-- :warning: Under test DAILY BACKUP OF ZNP/EZSP(Bellows) DONGLE TYPE :
+- :warning: Under test DAILY BACKUP OF ZNP/EZSP(Bellows) DONGLE TYPE:
   [![Open your Home Assistant instance and show the Daily Backup Blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fmdeweerd%2Fzha-toolkit%2Fdev%2Fblueprints%2Fbackup.yaml)
 
 # Using `zha-toolkit`
 
-This component provides a single service (`zha_toolkit.execute`) that
-provides several commands (`command` parameter) providing access to
-ZHA/Zigbee actions that are not otherwise available.
+This integration provides a single service (`zha_toolkit.execute`) with
+several commands (the `command` parameter) that give access to ZHA/Zigbee
+actions that are not otherwise available.
 
-You can use a service as an action in automations. So you can send the
-commands according to a schedule or other triggers. For instance, you could
-plan a daily backup of your TI-ZNP USB Key configuration.
+You can use a service in automations to send the commands on a schedule or
+on other triggers. For instance, you could plan a daily backup of your
+TI-ZNP USB key configuration.
 
-It will be more common to send a Zigbee command only once: for instance
-bind one device to another, set a manufacturer attribute, ... .\
-You can perform them using the developer tools.\
-The developer tools are handy to test the service first before adding them
-to an automation.
+More commonly, you send a Zigbee command only once: to bind one device to
+another, or to set a manufacturer attribute.\
+You can perform such calls with the developer tools.\
+The developer tools are handy to test a service before adding it to an
+automation.
 
-Go to Developer Tools > Services in your instance :
+Go to Developer Tools > Actions in your instance:
 [![Open your Home Assistant instance and show your service developer tools.](https://my.home-assistant.io/badges/developer_services.svg)](https://my.home-assistant.io/redirect/developer_services/).
 
-Choose the generic service `zha_toolkit.execute` or - more convenient - the
-specific `zha_toolkit.<COMMAND>` as the service.\
-Most parameters can be set using the UI, there are some cases where you may
-want to enable Yaml entry - you'll have some more flexibility and all
-parameters fit in your browser view. On the other hand, the UI interface
-makes it easier to select the entity. You can switch back and forth!
+Choose the generic service `zha_toolkit.execute`, or the more convenient
+specific service `zha_toolkit.<COMMAND>`.\
+Most parameters can be set from the UI. In some cases you may want to
+switch to YAML entry: you get more flexibility, and all parameters fit in
+your browser view. The UI makes it easier to select the entity. You can
+switch back and forth.
 
 There are several examples below for different commands. You can copy/paste
 them to start from.
@@ -258,25 +257,24 @@ Feel free to propose documentation updates.
 - Check this README.
 - Use [`scan_device`](#scan_device-scan-a-deviceread-all-attribute-values)
   to find out more about your device.
-- Use the Service Response to see what happens.
-- Use Events to see what happens (if you can't use the service Response).
+- Use the service response to see what happens.
+- Use events to see what happens (if you cannot use the service response).
 - Use `home-assistant.log` to see what happened.
 - Set the log level to debug
-  ([See Setup](#setting-logger-verbosity-dynamically) to get more facts.
+  ([see Setup](#setting-logger-verbosity-dynamically)) to get more facts.
 - Check the
-  [Github open and closed issues](https://github.com/mdeweerd/zha-toolkit/issues?q=is%3Aissue)
+  [GitHub open and closed issues](https://github.com/mdeweerd/zha-toolkit/issues?q=is%3Aissue)
 - Check the
   [Home Assistant Forum](https://community.home-assistant.io/search?q=zha_toolkit)
 - Check the [examples directory](examples)
 - Check
   [zhaquirks](https://github.com/zigpy/zha-device-handlers/tree/dev/zhaquirks)
-  for hints about available attributes (available ones, meaning of their
-  values)
+  for hints about available attributes and the meaning of their values
 - Wake up sleepy devices (generally devices on a battery) just after
-  sending a command so that they can receive it. It's also recommended to
-  set the `tries` parameter to a fairly high number for these devices (in
-  some cases over a 100 tries (more than 10 minutes) are needed to
-  successfully communicate with a sleepy device).
+  sending a command, so that they can receive it. It is also recommended to
+  set the `tries` parameter to a fairly high number for these devices. In
+  some cases, more than 100 tries (more than 10 minutes) are needed to
+  communicate successfully with a sleepy device.
 
 # Zigbee crash course
 
@@ -361,8 +359,8 @@ sent. To ensure successful communication, requests may need to be actively
 repeated until the sleepy device wakes up and responds.
 
 In some cases, it is necessary to provide the manufacturer ID to access a
-manufacturer-specific attribute or execute a manufacturer-specific command
-to use features or functionalities specific to the device manufacturer,
+manufacturer-specific attribute, or to execute a manufacturer-specific
+command that uses features specific to the device manufacturer.
 
 ## Zigbee, ZHA, zha-device-handlers, zigpy, ZHA-toolkit
 
@@ -371,25 +369,25 @@ and
 [zha-device-handlers](https://github.com/zigpy/zha-device-handlers/tree/dev/zhaquirks)
 and [zigpy](https://github.com/zigpy/zigpy) intend to wrap the zigbee
 attribute operations and commands so that the Zigbee device features are
-immediately usable in Home Assistant. The quality of these integrations and
-libraries are ensured through unit tests.
+immediately usable in Home Assistant. Unit tests ensure the quality of
+these integrations and libraries.
 
-- `zigpy` is a library/gateway that bridges the gap between python and the
-  zigbee coordinator hardware.
+- `zigpy` is a library/gateway that bridges the gap between Python and the
+  Zigbee coordinator hardware.
 - ZHA interfaces zigpy with Home Assistant.
-- The zha-device-quirks library is delivered at the same time as ZHA and
+- The zha-device-handlers library is delivered at the same time as ZHA and
   adapts "quirky" device behavior to interface with Home Assistant through
   ZHA. "Quirky" device behavior means that a device is providing
   functionality not or not as anticipated in the Zigbee specifications.
-- ZHA-Toolkit is there to help with using device functionalities that are
-  not fully supported yet in ZHA, or help implement scripts and automations
-  that are not part of the main focus of the ZHA integration. There
-  currently are no test cases - so there is less quality assurance and a
-  function might accidentally drop at some point. It is not autonomously
-  listening in on Zigbee messages to generate Home Assistant events for
-  instance, but you can use it to poll devices and update state values
-  directly, or send commands you can't send through ZHA. ZHA-Toolkit can
-  help with diagnostics and device configurations.
+- ZHA-Toolkit helps with device functionalities that ZHA does not fully
+  support yet, and with scripts and automations that are not part of the
+  main focus of the ZHA integration. There currently are no test cases, so
+  there is less quality assurance, and a function might stop working at
+  some point. ZHA-Toolkit does not autonomously listen in on Zigbee
+  messages to generate Home Assistant events, but you can use it to poll
+  devices and update state values directly, or to send commands that you
+  cannot send through ZHA. ZHA-Toolkit can help with diagnostics and
+  device configurations.
 
 # Common options
 
@@ -436,13 +434,13 @@ enter if you know it.
 There is no universal "best" way of selecting the device.
 
 - The IEEE address is the only reference that does not change over time.
-- The entity name is surely easiest to find. While as a user you can change
-  it, it is also somewhat stable when you replace a device - you could keep
-  the same entity name for a difference device.
+- The entity name is surely the easiest to find. As a user you can change
+  it, and it is also somewhat stable when you replace a device: you could
+  keep the same entity name for a different device.
 - The short address might be shorter to type if you already know it, but do
-  not rely on it if you scripts needs to continue to work over time.
+  not rely on it if your scripts need to continue to work over time.
 
-Sometime the `command_data` field provides a reference to a device (for
+Sometimes the `command_data` field provides a reference to a device (for
 instance, when binding one device to another). It has the same flexibility
 as the `ieee` argument.
 
@@ -450,9 +448,9 @@ as the `ieee` argument.
 
 The zha-toolkit services return their results as
 [response data](https://www.home-assistant.io/blog/2023/07/05/release-20237/#services-can-now-respond)
-for Home Assistant installations that have at least version 2023.7 .
+for Home Assistant installations that have at least version 2023.7.
 
-This response is available in automations and script by adding
+This response is available in automations and scripts by adding
 `response_variable: VAR_NAME` to the `zha_toolkit` service call. That will
 make the data available under VAR_NAME inside the automation or script.\
 An example using the response data can be found in
@@ -460,23 +458,23 @@ An example using the response data can be found in
 
 The response data feature of Home Assistant also makes the response
 available when calling the service interactively.\
-The image below shows a an interactive attribute read using the zha-toolkit
-service attr_read. The response data is shown in Yaml format when the call
+The image below shows an interactive attribute read using the zha-toolkit
+service attr_read. The response data is shown in YAML format when the call
 finishes.
 
 ![Service Response Example](images/ServiceResponse.png)
 
 ## Events
 
-Events in Home Assistant are a way to trigger or proceed in automations and
-scripts, and convey data.
+Events in Home Assistant trigger the next step in automations and scripts,
+and convey data.
 
 All zha-toolkit commands support setting event names that are fired at the
 end of the command execution.
 
-You can interactively listen for events in the Developer Tools>Events page
-which is a good way to check the result of a zha-toolkit service that you
-start in another tab of your browser.
+You can interactively listen for events in the Developer Tools > Events
+page. This is a good way to check the result of a zha-toolkit service that
+you start in another tab of your browser.
 
 You can set the event names as follows:
 
@@ -490,21 +488,21 @@ data:
   event_done: my_read_done_trigger_event
 ```
 
-It's recommended to use the `event_done` event during interactive use. You
+It is recommended to use the `event_done` event during interactive use. You
 can use `Developer Tools > Events > Listen to events` to see the result of
 the service call. You need to use `Listen to events` in a separate
-navigator tab, `START LISTENING` and leave it open to see the data of the
+browser tab, `START LISTENING` and leave it open to see the data of the
 events.
 
 By listening for the event, you can see the list of groups that is found
 when using `zha_toolkit.get_groups` for instance.\
 Otherwise you need to [set the debug level](#logging) and watch the
 `home-assistant.log`. That can be useful if you do a lot of service calls
-in sequence and you want to look back what happened.
+in sequence and you want to look back at what happened.
 
-You can also simply always enable debugging for `zha_toolkit` if you use it
-sporadically - it is quite verbose and tends to fill up the logs if you use
-it often.
+You can also leave debug logging on permanently for `zha_toolkit` if you
+use it rarely. The debug output is quite verbose and tends to fill up the
+logs if you use it often.
 
 ## Raise an exception on failure
 
@@ -514,13 +512,13 @@ data:
   fail_exception: true
 ```
 
-By default, a failed zigbee transaction does not raise an exception: the
+By default, a failed Zigbee transaction does not raise an exception: the
 service call completes normally but returns `success: false` with error
-details in the response data (unless you have the parameters wrong).
+details in the response data (unless the parameters are wrong).
 
-So, if you want the `Developer Tools > Services > CALL SERVICE` button to
-turn red in case the zigbee transaction result is not `SUCCESS`, then add
-`fail_exception: true` to the options
+If you want the action call in Developer Tools > Actions to fail when the
+Zigbee transaction result is not `SUCCESS`, add `fail_exception: true` to
+the options.
 
 ## Tries
 
@@ -530,15 +528,15 @@ data:
   tries: 10
 ```
 
-Tries indicates how many times a zigbee transaction is repeated until it
-succeeds. An individual zigbee transaction may fail because of radio
-interference or because the device is sleeping.
+The `tries` parameter indicates how many times a Zigbee transaction is
+repeated until it succeeds. An individual Zigbee transaction may fail
+because of radio interference or because the device is sleeping.
 
-So by setting `tries: 100` you'll request that zigbee requests are repeated
+By setting `tries: 100`, you request that Zigbee requests are repeated
 up to 100 times.
 
-This is not applied everywhere, but it's applied for attribute reading,
-writing and report configuration. It's handy when you want to change the
+This is not applied everywhere, but it is applied for attribute reading,
+writing and report configuration. It is handy when you want to change the
 report configuration of your battery powered thermometer for instance.
 
 You may still need to wake them up just after sending the command so that
@@ -546,17 +544,17 @@ they can receive it.
 
 # Service commands
 
-Services are easy to called once or tested through Developer Tools >
-Services . And you can also use them in scripts, automations, etc. .
+Services are easy to call once, or to test, through Developer Tools >
+Actions. You can also use them in scripts, automations, etc.
 
-Quite a few services can be configured from the UI. And you can also start
-using the UI (to select the ieee/entity for instance), and then Go To YAML
-mode to add the other parameters.
+Quite a few services can be configured from the UI. You can start in the UI
+(to select the ieee or the entity, for instance), then switch to YAML mode
+to add the other parameters.
 
 Empty UI example: ![image](images/service-config-ui.png)
 
 An example of event data is shown below. The `data>errors` field can be
-useful to understand what went wrong. The `ieee_org` fields take the
+useful to understand what went wrong. The `ieee_org` field takes the
 original value of the "ieee" parameter, and the `ieee` field is the actual
 IEEE address found.
 
@@ -627,10 +625,10 @@ IEEE address found.
 }
 ```
 
-Home Assistant evolved and now shows the event data as a yaml structure.
+Home Assistant now shows the event data as a YAML structure.
 
-Services that are not documented in the sections that follow below (not
-including undocumented ezsp commands):
+These services are not documented in the sections below (besides the
+undocumented EZSP commands):
 
 - `all_routes_and_neighbours`
 - `bind_group`
@@ -642,7 +640,7 @@ including undocumented ezsp commands):
 
 ## `attr_read`: Read an attribute value
 
-Read a zigbee attribute value, optionally write to a state.
+Read a Zigbee attribute value, optionally write to a state.
 
 ```yaml
 action: zha_toolkit.attr_read
@@ -654,7 +652,7 @@ data:
   cluster: 0xb04
   # Attribute Id or String - Example "pi_heating_demand"
   attribute: 0x50f
-  # Optional, read the value from memory cache, do not make a zigbee read request.
+  # Optional, read the value from memory cache, do not make a Zigbee read request.
   # Can be false, true, 0, 1 or 2 where '2' requests to fallback to a real read
   # if the value is not in cache.
   use_cache: true
@@ -668,7 +666,8 @@ data:
   manf: 0x1212
   # Write read value to CSV file
   # Can be useful in automation/script
-  # Format: <timestamp>,<name|attr_id>,<value>,<attr_id>,<cluster_id>,<ep_id>,<ieee>,<manf_id>
+  # Format: <timestamp>,<cluster_name>,<attribute_name>,<value>,<attr_id>,
+  #         <cluster_id>,<endpoint_id>,<ieee>,<manf>,<attr_type>
   # Optional: CSV file to write attribute to - located in /config/csv/...
   csvout: testcsv.csv
   # optional: csvlabel (default label = name from zigpy or attribute id)
@@ -693,7 +692,7 @@ Below is the result in `/config/csv/testcsv.csv` produced by the
 `attr_read` shown above.
 
 ```csv
-2022-02-01T00:10:50.202707+00:00,zcl_version,1,0x0000,0x0000,11,00:12:4b:00:01:dd:7a:d7,,0x20
+2022-02-01T00:10:50.202707+00:00,Basic,zcl_version,1,0x0000,0x0000,11,00:12:4b:00:01:dd:7a:d7,,0x20
 ```
 
 Fields in this output:
@@ -737,7 +736,7 @@ data:
 
 For a real use case, see the example
 [danfoss_ally_remote_temperature_min_delay.yaml](blueprints/danfoss_ally_remote_temperature_min_delay.yaml)
-where the automation attempts to read the temperature from the zigbee cache
+where the automation attempts to read the temperature from the Zigbee cache
 to get more precision (0.01°C) as ZHA rounds values to 0.1°C.
 
 ## `attr_write`: Write(/Read) an attribute value
@@ -748,8 +747,8 @@ You can provide the numerical value of the attribute id, or the internal
 zigpy name (string).
 
 Before and after writing, the value is read from the attribute. If debug
-logging is active, this will be visible in the `home_assistant.log`. The
-last read this can be written to a state.
+logging is active, this will be visible in the `home-assistant.log`. The
+last read can be written to a state.
 
 Note that the format/typing of the value for `attr_val` depends on the
 attribute type. `uint*`, `int*` and `enum*` types can be specified as
@@ -798,10 +797,10 @@ data:
   write_if_equal: false
 ```
 
-In case ZCL Array type needs to be written, `attr_val` needs to be provided
-as a raw sequence of bytes, i.e. user is responsible to generate a sequence
-which complies to the ZCL spec.\
-The following examples illustrates configuration of Ubisys C4 (see
+In case a ZCL Array type needs to be written, `attr_val` must be provided
+as a raw sequence of bytes. You are responsible to generate a sequence
+that complies with the ZCL spec.\
+The following example illustrates the configuration of Ubisys C4 (see
 [the device manual](https://www.ubisys.de/wp-content/uploads/ubisys-c4-technical-reference.pdf)
 \- section 7.8.5.2. InputActions Attribute - example):
 
@@ -825,7 +824,7 @@ data:
   use_cache: false
 ```
 
-Such a packet decoded using tshark/wireshark, the above results in:
+The packet above, decoded with tshark/wireshark, results in:
 
 ```plaintext
 ZigBee Cluster Library Frame, Command: Write Attributes, Seq: 40
@@ -856,7 +855,8 @@ Decrypted ZigBee Payload (45 bytes) - only Array related data is shown:
 0020  02 0d 03 06 00 02 06 03 0d 04 06 00 02            .............
 ```
 
-Using the symbolic name of the attribute, and automatic endpoint selection.
+This example uses the symbolic name of the attribute and automatic endpoint
+selection.
 
 ```yaml
 action: zha_toolkit.attr_write
@@ -874,15 +874,15 @@ degrees.\
 On the first call (when the state is not set yet), the setpoint temperature
 is 21.5 degrees.
 
-The toolkit implements a read after each write (and it is not disabled by a
-`read_after_write` parameter), so it will write the temperature value to
-the state `sensor.tgt_temperature`.
+The toolkit implements a read after each write (it is not disabled by the
+`read_after_write` parameter in this example), so it will write the
+temperature value to the state `sensor.tgt_temperature`.
 
-Note that a template is evaluated before calling the service, so the
-`read_before_write` can't influence the attribute to write during the same
-service call even though it updates the attribute. The read before write
-could still be useful if you want to track updates in history graphs for
-instance.
+Note that a template is evaluated before calling the service. The
+`read_before_write` read cannot influence the attribute to write during
+the same service call, even though it updates the attribute. The read
+before write could still be useful if you want to track updates in history
+graphs for instance.
 
 This example also uses the attribute name, not the attribute id.
 
@@ -933,11 +933,10 @@ Use `binds_get` to verify that the configuration worked.
 It's possible to attempt binding specific endpoints between `ieee` and
 `command_data`.\
 The endpoint for `ieee` (source) can be provided by `endpoint`.\
-If it's not specified then all endpoints on `ieee` are considered.\
+If it is not specified then all endpoints on `ieee` are considered.\
 Endpoint for `command_data` (destination) can be provided by
-`dst_endpoint`. If it's not specified then all endpoints on `command_data`
-are considered\
-and the first one that matches cluster-wise will be picked.
+`dst_endpoint`. If it is not specified then all endpoints on `command_data`
+are considered, and the first one that matches cluster-wise will be picked.
 
 ```yaml
 action: zha_toolkit.bind_ieee
@@ -995,8 +994,8 @@ data:
 
 The `event_done` event and the service response for `binds_remove_all`
 contain the generic fields described in [Response data](#response-data) and
-[Events](#events) — `ieee_org`, `ieee`, `command`, `command_data`,
-`start_time`, `errors`, `params`, `success`, `replies` — plus a
+[Events](#events) (`ieee_org`, `ieee`, `command`, `command_data`,
+`start_time`, `errors`, `params`, `success`, `replies`) plus a
 command-specific `result` object.
 
 - `ieee_org` is the `ieee` parameter as passed (e.g. an entity id), and
@@ -1004,15 +1003,15 @@ command-specific `result` object.
 - `command_data` is the target reference as passed (e.g. the target entity
   id or IEEE address), or `null` when all bindings are removed.
 - `replies` contains the raw ZDO replies received from the device.
-- `success` is `true` when no bindings were skipped — the number of removed
+- `success` is `true` when no bindings were skipped. The number of removed
   bindings does not affect it. It is only `false` when unsupported bindings
   were skipped.
 
 `result` groups the bindings by outcome:
 
 - `removed`: bindings that were successfully removed from the device.
-- `skipped`: bindings that could not be removed (e.g. unsupported address
-  mode); their presence makes `success` `false`.
+- `skipped`: bindings that could not be removed (e.g. an unsupported
+  address mode). Their presence makes `success` `false`.
 - `ignored`: bindings that were intentionally left untouched.
 
 Each entry in those lists is a dict with the source endpoint, the cluster,
@@ -1074,7 +1073,7 @@ example:
 
 Remove all bindings from the device to the coordinator. Typically, on
 device initialization Home Assistant sets up bindings with the main
-clusters to that it is informed about state changes.
+clusters so that it is informed about state changes.
 
 This command will use `binds_remove_all` and set the coordinator's ieee
 address as the `command_data` parameter automatically avoiding that you
@@ -1101,17 +1100,17 @@ change required to report a value (before the maximum delay is expired).
 
 This example configures Temperature reporting on a SonOff SNZB-02
 (eWeLink/TH01). Note that on some devices you (may) need to press the
-button on the thermometer just after requesting the command (it's a sleepy
-device and does not wake up often). With a temperature sensor it may be
-more appropriate to sure a high temperature rise to force it to report the
-temperature and allow ZHA to send the configuration.
+button on the thermometer just after requesting the command (it is a sleepy
+device and does not wake up often). With a temperature sensor, it may be
+more appropriate to use a high temperature rise to force it to report the
+temperature, which allows ZHA to send the configuration.
 
-After succeeding the configuration, the minimum delay was actually 20s
+After the configuration succeeded, the minimum delay was actually 20 s,
 which is likely the measurement period itself. The changes were reported
 when they exceeded 0.10 degrees C.
 
-For sleepy devices, you can add the parameter 'tries' which will retry
-until the devices confirms (with success or error)
+For sleepy devices, you can add the `tries` parameter, which will retry
+until the device confirms (with success or error).
 
 ```yaml
 action: zha_toolkit.conf_report
@@ -1229,8 +1228,8 @@ intervals are provided, as well as the reportable change:
 
 ## `scan_device`: Scan a device/Read all attribute values
 
-`scan_device` will generated a report the discovered clusters, attributes,
-values and commands if the device implements this feature.
+`scan_device` generates a report of the discovered clusters, attributes,
+values and commands, if the device implements this feature.
 
 This can help you in discovering what you can configure on your device and
 what the values are at some point in time.
@@ -1299,8 +1298,8 @@ data:
 device by making zigpy think the device is not initialized, and then
 requesting an initialization.
 
-This is more than `handle_join` which is not reinitializing much when the
-device is already set up in zigpy.
+This goes further than `handle_join`, which does not reinitialize much when
+the device is already set up in zigpy.
 
 `misc_reinitialize` sets several device attributes to None and False so
 that the zigpy initialization code will proceed with initialization.
@@ -1354,7 +1353,7 @@ result: true   # the device was re-interviewed and swapped
 result: false  # nothing changed, see the log for the reason
 ```
 
-Requires a zigpy version providing `Device.reinterview()`; the command
+Requires a zigpy version that provides `Device.reinterview()`. The command
 fails with a clear error on older versions.
 
 ### `reconfigure`: Reconfigure device (ZHA "Reconfigure" action)
@@ -1401,7 +1400,7 @@ data:
 
 ### `zdo_join_with_code`
 
-Currently for "bellow's" radio types.
+Currently for `bellows` (EZSP) radio types.
 
 ```yaml
 action: zha_toolkit.zdo_join_with_code
@@ -1421,7 +1420,7 @@ There is also the official core service `zha.issue_zigbee_cluster_command`.
 You may want to use that instead if it suits your needs.\
 The `zha_toolkit` version allows lists of bytes as arg parameters, and has
 a hack to allow "Add Scene". It is also easier to adapt than the core that
-has though release procedures and is not as easily modifiable as a
+has thorough release procedures and is not as easily modifiable as a
 `custom_component`.
 
 ```yaml
@@ -1459,7 +1458,7 @@ data:
   endpoint: 11
 ```
 
-### `zcl_cmd` Example: Send `off` command to an OnOff Cluster:
+### `zcl_cmd` Example: Send `off` command to an OnOff Cluster
 
 ```yaml
 action: zha_toolkit.execute
@@ -1680,9 +1679,9 @@ data:
 
 ## EZSP/Bellows
 
-`ezsp` refers to `EmberZNet Serial Protocol` proposed by Silicon Labs.
+`ezsp` refers to the `EmberZNet Serial Protocol` provided by Silicon Labs.
 `bellows` refers to the library providing the interface between `zigpy` and
-`ezsp` compatible zigbee solutions.
+`ezsp` compatible Zigbee solutions.
 
 This section lists the commands that are used specifically with the
 `bellows` library.
@@ -1710,10 +1709,10 @@ key and other info.
 The output is written to
 `{custom_component_dir}/local/nwk_backup{command_data}.json`.
 
-You can use the blueprint to setup daily backup:
+You can use the blueprint to set up a daily backup:
 [![Open your Home Assistant instance and show the blueprint import dialog with the Daily backup blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fmdeweerd%2Fzha-toolkit%2Fdev%2Fblueprints%2Fbackup.yaml).
 
-The name of that backup is according to the format
+The backup name follows the format `nwk_backup{command_data}.json`.
 
 ```yaml
 action: zha_toolkit.ezsp_backup
@@ -1726,7 +1725,7 @@ data:
 ## ZNP related (TI Zigbee Radio)
 
 ZNP stands for "Zigbee Network Processor" and refers to the network layer
-proposed by TI's zigbee solutions. `zigpy-znp` refers to the plugin/library
+provided by TI's Zigbee solutions. `zigpy-znp` refers to the plugin/library
 that provides the layer that interfaces `zigpy` with the ZNP radio.
 
 This section lists the services that specifically target ZNP processors.
@@ -1744,7 +1743,7 @@ action: zha_toolkit.execute
 data:
   command: znp_nvram_backup
   # Optional command_data, string added to the basename.
-  # With this example the backup is written to `nwk_backup_20220105.json`
+  # With this example the backup is written to `nvram_backup_20220105.json`
   command_data: _20220105
 ```
 
@@ -1755,9 +1754,9 @@ a directory in the `zha_toolkit` directory.
 
 Note: currently under test.
 
-For safety, a backup is made of the current network before restoring
-`local/nvram_backup.json`. The name of that backup is according to the
-format `local/nvram_backup_YYmmDD_HHMMSS.json`.
+For safety, a backup of the current NVRAM data is made before restoring
+`local/nvram_backup.json`. The backup name follows the format
+`local/nvram_backup_YYYYmmDD_HHMMSS.json`.
 
 ```yaml
 action: zha_toolkit.znp_nvram_restore
@@ -1765,14 +1764,13 @@ action: zha_toolkit.znp_nvram_restore
 
 ### `znp_nvram_reset`: Reset ZNP NVRAM data
 
-Will reset ZNP NVRAM data from `local/nvram_backup.json` where `local` is a
-directory in the `zha_toolkit` directory.
+Will reset the ZNP NVRAM data.
 
 Note: currently under test.
 
-For safety, a backup is made of the current network before restoring
-`local/nvram_backup.json`. The name of that backup is according to the
-format `local/nvram_backup_YYmmDD_HHMMSS.json`.
+For safety, a backup of the current NVRAM data is made before the reset.
+The backup name follows the format
+`local/nvram_backup_YYYYmmDD_HHMMSS.json`.
 
 ```yaml
 action: zha_toolkit.znp_nvram_reset
@@ -1787,11 +1785,10 @@ The output is written to the customization directory as
 `local/nwk_backup.json` when `command_data` is empty or not provided. When
 `command_data` is provided, it is added just after "nwk_backup".
 
-You can use the blueprint to setup daily backup:
+You can use the blueprint to set up a daily backup:
 [![Open your Home Assistant instance and show the blueprint import dialog with the ZNP Daily backup blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fmdeweerd%2Fzha-toolkit%2Fdev%2Fblueprints%2Fbackup_znp.yaml).
 
-The name of that backup is according to the format
-`nwk_backup{command_data}.json`.
+The backup name follows the format `nwk_backup{command_data}.json`.
 
 ```yaml
 action: zha_toolkit.znp_backup
@@ -1809,8 +1806,8 @@ directory in the `zha_toolkit` directory.
 Note: currently under test.
 
 For safety, a backup is made of the current network before restoring
-`local/nwk_backup.json`. The name of that backup is according to the format
-`local/nwk_backup_YYmmDD_HHMMSS.json`.
+`local/nwk_backup.json`. The backup name follows the format
+`local/nwk_backup_YYYYmmDD_HHMMSS.json`.
 
 A typical use for this is when you migrate from one key to another.
 
@@ -1848,7 +1845,7 @@ The procedure should be:
   specification requires them to "back-off" in case of communication
   problems.
 - You may speed up the process by power cycling devices.
-- Devices may not be instantly responsive because the zigbee mesh needs to
+- Devices may not be instantly responsive because the Zigbee mesh needs to
   be recreated (try the `zdo_scan_now` command to speed that up).
 
 (See the
@@ -1913,7 +1910,7 @@ data:
 
 ### `ota_notify` - Download/Trigger Device FW update
 
-`ota_notify` helps you update the firmware of a zigbee device without
+`ota_notify` helps you update the firmware of a Zigbee device without
 restarting Home Assistant. It can use the already available firmware
 images, or download them using
 [Koenkk/zigbee-OTA](https://github.com/Koenkk/zigbee-OTA)'s list and
@@ -1935,13 +1932,13 @@ this case zigpy).
 Prior to notifying the device, `ota_notify` will request all image
 providers to update the list of available images. By default, this is only
 done on startup, so when you add a new image to your local directory or
-when a new update is available from a third party, you'd have to restart
-HA. But with `ota_notify` no restart is required.
+when a new update is available from a third party, you would have to
+restart HA. With `ota_notify`, no restart is required.
 
 For details on how to setup your images sources, check the
 [zigpy wiki section](https://github.com/zigpy/zigpy/wiki/OTA-Device-Firmware-Updates#enabling-ota-updates).
-Also read about the possibilities to enable logging, and that some devices
-require to be re-associated.
+Also read about the possibilities to enable logging, and about devices
+that require to be re-associated.
 
 To trigger the OTA update, use `ota_notify` instead. The debug log is
 useful to check the update progress or indication that no update is
@@ -1952,7 +1949,7 @@ When the update starts, be patient: it can take a while.
 action: zha_toolkit.ota_notify
 data:
   # Reference of the device that should be notified about an update.
-  # Using one of the entity/sensor names is so much easier !
+  # Using one of the entity/sensor names is so much easier!
   ieee: sensor.lixee_zlinky_tic_00000000_electrical_measurement
   # Optional, when true download images from info at https://github.com/Koenkk/zigbee-OTA
   download: true
@@ -1989,8 +1986,8 @@ data:
   event_done: zha_devices
 ```
 
-The above should write the CSV to the www directory, so it's available as
-'INSTANCEURL/local/devices.csv' and you could add a button to your UI for
+The above should write the CSV to the www directory, so it is available at
+`INSTANCEURL/local/devices.csv` and you could add a button to your UI for
 downloading:
 
 ```yaml
@@ -2006,9 +2003,9 @@ see how you can loop over the device list provided in the event data.
 
 See
 [script_use_zha_devices_response.yaml](examples/script_use_zha_devices_response.yaml)
-shows how a new method available since Home Assistant 2023.7 that allows us
-to avoid the complexity of event_data by using the response from the
-zha-toolkit service.
+for a method available since Home Assistant 2023.7 that avoids the
+complexity of event_data by using the response from the zha-toolkit
+service.
 
 See [script_set_last_seen.yaml](examples/script_set_last_seen.yaml) for an
 example that uses the `zha_devices` response data to set the `last_seen`
@@ -2016,15 +2013,15 @@ attribute on all entities of ZHA end devices.
 
 ### `register_services`: Reregister ZHA-Toolkit services
 
-The services may have evolved after an update of the code and calling
-`register_services` will reload the `services.yaml` file defining the
-options available in the UI interface, as well as internal structures that
-define the validation rules for the parameters.
+The services may have evolved after an update of the code. Calling
+`register_services` reloads the `services.yaml` file, which defines the
+options available in the UI interface, as well as the internal structures
+that define the validation rules for the parameters.
 
-Most of the time this operation will be done automatically (when upgrading
-through the Marketplace), but during development no version or file changes
-may be detected, and a manual update may be due for testing or accessing
-updated interfaces.
+Most of the time this operation is done automatically (when upgrading
+through the Marketplace), but during development no version or file change
+may be detected, and a manual update may be needed for testing or for
+accessing updated interfaces.
 
 ```yaml
 action: zha_toolkit.register_services
@@ -2069,8 +2066,8 @@ entities of ZHA end devices.
 Scan Zigbee channels for congestion level. The value is a percentage from
 zero to 100. A lower value is less congested.
 
-This does not work with all coordinators, it was observec to work with a TI
-CC2530.
+This does not work with all coordinators. It was observed to work with a
+TI CC2530.
 
 ```yaml
 action: zha_toolkit.execute
@@ -2115,11 +2112,11 @@ helpers and reduce the for_each list to only those three channels.
 ## User method
 
 You can add your own Python commands in `local/user.py`. Your file is
-reloaded on each call and will survive updates because it's inside the
+reloaded on each call and will survive updates because it is inside the
 `local` directory.
 
 Example of `user_test` that has the expected method signature, but just
-prints that it's executed:
+prints that it is executed:
 
 ```python
 import logging
@@ -2139,22 +2136,22 @@ data:
   command: user_test
 ```
 
-You're free to reuse the parameters already available for the other
-commands. If you add your own, you'll need to parse them yourself from
+You are free to reuse the parameters already available for the other
+commands. If you add your own, you will need to parse them yourself from
 `service.data`. You can check out `utils.py/extractParams` to look for
 ideas, and you can examine the other methods to see how you can use ZHA.
 
 This is a powerful tool to develop your own custom tool, and propose it for
-inclusion in the `zha-toolkit` when it's ready and of potential use to
+inclusion in the `zha-toolkit` when it is ready and of potential use to
 others.
 
 ## Manufacturers
 
 ### Tuya
 
-Shame on Tuya to be a
+Tuya is a
 [member of the Zigbee Alliance](https://zigbeealliance.org/member/tuya-global-inc/)
-and deviate from the Zigbee Specifications.
+and deviates from the Zigbee specifications.
 
 These commands help fix some of that.
 
@@ -2164,10 +2161,10 @@ This was labelled the
 [standard tuya "magic spell"](https://github.com/Koenkk/zigbee2mqtt/issues/9564#issuecomment-1051123722)
 as it makes most Tuya devices work normally.
 
-currently only the "read" part is implemented - if needed a
-super_magic_spell can be added to also execute the write procedure.
+Currently, only the "read" part is implemented. If needed, a
+`super_magic_spell` can be added to also execute the write procedure.
 
-It has to be done using the "execute" command it's not implemented as a
+It has to be done using the "execute" command. It is not implemented as a
 searchable service.
 
 ```yaml
@@ -2180,15 +2177,15 @@ data:
 # Credits/Motivation
 
 This project was forked from
-[Adminiguaga/zha_custom](https://github.com/Adminiuga/zha_custom) where the
+[Adminiuga/zha_custom](https://github.com/Adminiuga/zha_custom) where the
 "hard tricks" for providing services and accessing ZHA functions were
-implemented/demonstrated. The original codeowners were
-"[dmulcahey](https://github.com/dmulcahey)" and
-"[Adminiuga](https://github.com/adminiuga)".
+implemented/demonstrated. The original code owners were
+[dmulcahey](https://github.com/dmulcahey) and
+[Adminiuga](https://github.com/adminiuga).
 
-The znp and ezsp backup core code is work originally created by @puddly
-either available in the official `zigpy/zigpy_znp` repository or the
-`pudly/bellows` fork.
+The znp and ezsp backup core code is work originally created by @puddly,
+available either in the official `zigpy/zigpy_znp` repository or in the
+`puddly/bellows` fork.
 
 The initial purpose of this fork was mainly to add custom attribute writes,
 custom reporting and more binding possibilities.
@@ -2199,9 +2196,9 @@ Home Assistant setup.
 
 # License
 
-I set the License the same as Home Assistant that has the ZHA component.
-The original `zha_custom` repository does not mention a license.
+The license is the same as for Home Assistant, which contains the ZHA
+component. The original `zha_custom` repository does not mention a license.
 
 # Contributing
 
-#See [Contributing.md](Contributing.md)
+See [Contributing.md](Contributing.md).
