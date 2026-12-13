@@ -26,9 +26,9 @@ Load and follow this file before touching anything in this repository.
   actionable goes to the issue tracker, not TODO.
 - File manifest: MANIFEST.md at the root, a Markdown table with one
   row per file (backticked path, short description), updated in the
-  same commit as any file addition, deletion or move. MANIFEST.md and
-  the docs/ files are excluded from mdformat and prettier (edit them
-  by hand, never reformat); the harness coverage check enforces the
+  same commit as any file addition, deletion or move. The .agents files,
+  the docs/ files and MANIFEST.md are excluded from mdformat and
+  prettier (edit them by hand, never reformat); the harness coverage check enforces the
   manifest.
 - Local tooling: tools/zha_toolkit_check/harness.py (structural
   harness, `--selftest` runs its built-in negative cases) and
@@ -110,8 +110,8 @@ Load and follow this file before touching anything in this repository.
 - A file addition, deletion or move carries its MANIFEST.md row edit
   in the same commit (harness-enforced).
 - New or changed behavior ships with a test in tests/.
-- MANIFEST.md and the docs/ files are excluded from mdformat and
-  prettier: edit them by hand, never reformat them.
+- The .agents, docs/ and MANIFEST.md files are excluded from
+  mdformat and prettier: edit them by hand, never reformat them.
 - Invoke scripts through bash and the harness through python3:
   files landing through the hosting API carry mode 100644, and a
   shebang would fail the check-shebang-scripts-are-executable hook.

@@ -61,7 +61,7 @@ for arg in "$@"; do
     esac
 done
 
-cd "$REPO_ROOT"
+cd "$REPO_ROOT" || die "cannot change to the repository root"
 
 command -v python3 >/dev/null 2>&1 || die "python3 not found"
 log "python3 $(python3 --version 2>&1)"

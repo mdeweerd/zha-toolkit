@@ -16,7 +16,7 @@ The plan stays the map, the git history the road.
 - Harness at tools/zha_toolkit_check/harness.py.
 - Local launcher (scripts/run-tests.sh).
 - Harness CI job (.github/workflows/harness.yml).
-- MANIFEST.md and docs/ excluded from mdformat and prettier.
+- .agents, docs/ and MANIFEST.md excluded from mdformat and prettier.
 - Exclusions in .pre-commit-config.yaml and .prettierignore.
 
 Acceptance: the pipeline is green end to end.
