@@ -56,6 +56,10 @@ Acceptance: the delivered FRs keep a test that fails without them.
 
 The suite stays green.
 
+Done (FR-3, partial): `zcl_cmd` group target and tests, issue #281.
+
+Attribute read, write and report handler tests are still to do.
+
 ## Later / on demand
 
 - Coordinator-specific handler tests (ezsp, znp).

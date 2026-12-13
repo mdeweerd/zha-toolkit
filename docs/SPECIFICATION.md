@@ -73,7 +73,7 @@ Services:
 
 Acceptance: attributes are read, written and reporting is configured.
 
-The target is a device or a cluster.
+The target is a device or a cluster; `zcl_cmd` also accepts a group.
 
 ### FR-4 ZDO and device management
 

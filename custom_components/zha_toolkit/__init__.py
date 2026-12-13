@@ -35,6 +35,7 @@ DEPENDENCIES = ["zha"]
 ATTR_COMMAND = "command"
 ATTR_COMMAND_DATA = "command_data"
 ATTR_IEEE = "ieee"
+ATTR_GROUP = "group"
 
 DATA_ZHATK = "zha_toolkit"
 
@@ -535,9 +536,10 @@ SERVICE_SCHEMAS = {
     ),
     S.ZCL_CMD: vol.Schema(
         {
-            vol.Required(ATTR_IEEE): vol.Any(
+            vol.Optional(ATTR_IEEE): vol.Any(
                 cv.entity_id_or_uuid, t.EUI64.convert
             ),
+            vol.Optional(ATTR_GROUP): vol.Any(int, cv.string),
             vol.Optional(P.CMD): cv.string,
             vol.Optional(P.ENDPOINT): vol.Any(cv.byte, [cv.byte]),
             vol.Optional(P.CLUSTER): vol.Range(0, 0xFFFF),
