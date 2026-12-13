@@ -3,7 +3,7 @@
 from unittest import mock
 
 import pytest
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components import zha_toolkit as toolkit
@@ -53,7 +53,7 @@ def test_misc_permit_dispatches_to_misc_module():
 @pytest.mark.asyncio
 async def test_pairing_events_listener(hass: HomeAssistant):
     """_PairingEvents forwards joins only while the window is open."""
-    events = []
+    events: list[Event] = []
     hass.bus.async_listen(EVENT_JOINED, events.append)
 
     pairing = misc._PairingEvents(hass)
@@ -63,7 +63,7 @@ async def test_pairing_events_listener(hass: HomeAssistant):
     dev.nwk = 0x604E
 
     pairing.device_joined(dev)
-    assert events == []
+    assert not events
     assert pairing.joined == []
 
     pairing.active = True
@@ -119,7 +119,7 @@ async def test_misc_permit_starts_window(hass: HomeAssistant):
     gateway_hass = mock.Mock()
     gateway_hass.hass = hass
 
-    events = []
+    events: list[Event] = []
     hass.bus.async_listen(EVENT_STARTED, events.append)
 
     await _call_misc_permit(
@@ -148,8 +148,8 @@ async def test_misc_permit_zero_closes_window(hass: HomeAssistant):
     gateway_hass = mock.Mock()
     gateway_hass.hass = hass
 
-    started = []
-    stopped = []
+    started: list[Event] = []
+    stopped: list[Event] = []
     hass.bus.async_listen(EVENT_STARTED, started.append)
     hass.bus.async_listen(EVENT_STOPPED, stopped.append)
 
@@ -159,6 +159,6 @@ async def test_misc_permit_zero_closes_window(hass: HomeAssistant):
 
     app = gateway.application_controller
     app.permit.assert_awaited_once_with(0, node=None)
-    assert started == []
+    assert not started
     assert len(stopped) == 1
     assert stopped[0].data["duration"] == 0
