@@ -10,15 +10,14 @@ The plan stays the map, the git history the road.
 
 ## Phase 0: Environment and scaffolding
 
-- Specification, plan and TODO (docs/SPECIFICATION.md, PLAN.md,
-  TODO.md).
+- Specification, plan and TODO (docs/SPECIFICATION.md).
 - Project skill (.agents/skills/zha-toolkit/SKILL.md).
-- File manifest (MANIFEST.md) with the structural harness
-  (tools/zha_toolkit_check/harness.py) and its selftest.
-- Local launcher (scripts/run-tests.sh) and the harness CI job
-  (.github/workflows/harness.yml).
-- MANIFEST.md excluded from mdformat and prettier
-  (.pre-commit-config.yaml, .prettierignore).
+- File manifest (MANIFEST.md) and structural harness with selftest.
+- Harness at tools/zha_toolkit_check/harness.py.
+- Local launcher (scripts/run-tests.sh).
+- Harness CI job (.github/workflows/harness.yml).
+- MANIFEST.md and docs/ excluded from mdformat and prettier.
+- Exclusions in .pre-commit-config.yaml and .prettierignore.
 
 Acceptance: the pipeline is green end to end.
 
@@ -32,10 +31,9 @@ Done: the setup pull request (branch chore/complete-setup).
 
 ## Phase 1: Python test job in CI
 
-- A GitHub Actions job installs requirements_test.txt and runs the
-  pytest suite, one process per test file.
-- The same run is reachable locally through
-  `bash scripts/run-tests.sh --tests`.
+- A GitHub Actions job installs requirements_test.txt.
+- It runs the pytest suite, one process per test file.
+- The same run is reachable through `scripts/run-tests.sh --tests`.
 
 Deliberately not delivered with phase 0: the environment is heavy.
 
@@ -51,8 +49,8 @@ Green on every push and pull request.
 
 ## Phase 2: Test coverage growth
 
-- Handler-level tests for the binding and group services (FR-2)
-  and the attribute services (FR-3).
+- Handler-level tests for the binding and group services (FR-2).
+- Same for the attribute services (FR-3).
 
 Acceptance: the delivered FRs keep a test that fails without them.
 

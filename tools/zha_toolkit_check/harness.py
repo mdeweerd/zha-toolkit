@@ -72,10 +72,7 @@ def check_manifest(root: Path) -> tuple:
     mf = root / "MANIFEST.md"
     if not mf.is_file():
         info.append("manifest: no MANIFEST.md at the root")
-        problems.append(
-            "manifest: no MANIFEST.md at the root "
-            "(one table row per file: backticked path, "
-            "short description)")
+        problems.append("manifest: no MANIFEST.md at the root")
         return info, problems
     listed = []
     for line in read_text(mf).splitlines():
@@ -84,14 +81,13 @@ def check_manifest(root: Path) -> tuple:
             listed.append(m.group(1))
     actual = [p.relative_to(root).as_posix() for p in walk_files(root)]
     missing = [a for a in actual if a not in listed]
-    ghosts = [l for l in listed if l not in actual]
+    ghosts = [x for x in listed if x not in actual]
     for a in missing:
         problems.append(f"manifest: {a} not listed in MANIFEST.md")
-    for g in ghosts:
-        problems.append(
-            f"manifest: MANIFEST.md lists {g}, which does not exist")
-    info.append(f"manifest: {len(actual) - len(missing)}/{len(actual)}"
-                f" file(s) listed, {len(ghosts)} ghost entry(ies)")
+    for x in ghosts:
+        problems.append(f"manifest: ghost entry {x}")
+    info.append(f"manifest: {len(actual)} file(s), {len(missing)} unlisted")
+    info.append(f"manifest: {len(ghosts)} ghost entry(ies)")
     return info, problems
 
 
@@ -103,22 +99,19 @@ def check_project(root: Path) -> tuple:
 
     manifest_path = component / "manifest.json"
     if not manifest_path.is_file():
-        info.append("no component manifest.json: project checks skipped")
+        info.append("project: no component manifest.json, checks skipped")
         return info, problems
 
     manifest = load_json(manifest_path, root, problems)
     if manifest is not None:
         domain = manifest.get("domain")
         if domain != DOMAIN:
-            problems.append(
-                f"project: manifest.json domain is {domain!r},"
-                f" expected {DOMAIN!r}")
+            problems.append(f"project: manifest.json domain is {domain!r}")
+            problems.append(f"project: expected domain {DOMAIN!r}")
         if not manifest.get("requirements"):
             problems.append("project: manifest.json requirements missing")
-        info.append(
-            f"project: domain {domain},"
-            f" version {manifest.get('version')},"
-            f" {len(manifest.get('requirements', []))} requirement(s)")
+        version = manifest.get("version")
+        info.append(f"project: domain {domain}, version {version}")
 
     hacs = root / "hacs.json"
     if hacs.is_file():
@@ -131,8 +124,7 @@ def check_project(root: Path) -> tuple:
         for path in paths:
             if load_json(path, root, problems) is None:
                 bad += 1
-        info.append(
-            f"project: {len(paths)} translation file(s), {bad} malformed")
+        info.append(f"project: {len(paths)} translations, {bad} malformed")
 
     services = component / "services.yaml"
     if services.is_file():
@@ -142,8 +134,7 @@ def check_project(root: Path) -> tuple:
             if m:
                 keys.append(m.group(1))
         if not keys:
-            problems.append(
-                "project: no top-level service key found in services.yaml")
+            problems.append("project: no service keys in services.yaml")
         info.append(f"project: {len(keys)} service(s) in services.yaml")
 
     conftest = root / "tests" / "conftest.py"
@@ -167,30 +158,38 @@ def build_fixture(root: Path) -> None:
     (component / "translations").mkdir(parents=True)
     (root / "tests").mkdir()
     (component / "__init__.py").write_text("", encoding="utf-8")
+
+    manifest_data = {
+        "domain": "zha_toolkit",
+        "requirements": ["zigpy"],
+        "version": "0.0.0",
+    }
     (component / "manifest.json").write_text(
-        json.dumps(
-            {"domain": "zha_toolkit", "requirements": ["zigpy"],
-             "version": "0.0.0"}),
-        encoding="utf-8")
-    (component / "translations" / "en.json").write_text("{}", encoding="utf-8")
+        json.dumps(manifest_data), encoding="utf-8"
+    )
+    (component / "translations" / "en.json").write_text(
+        "{}", encoding="utf-8"
+    )
     (component / "services.yaml").write_text(
-        "execute:\n  description: run a command\n", encoding="utf-8")
+        "execute:\n  description: run a command\n", encoding="utf-8"
+    )
     (root / "hacs.json").write_text(
-        json.dumps({"name": "zha-toolkit"}), encoding="utf-8")
+        json.dumps({"name": "zha-toolkit"}), encoding="utf-8"
+    )
     (root / "tests" / "conftest.py").write_text("", encoding="utf-8")
-    (root / "MANIFEST.md").write_text(
-        "# MANIFEST\n\n"
-        "| File | Role |\n"
-        "| ---- | ---- |\n"
-        "| `MANIFEST.md` | manifest. |\n"
-        "| `custom_components/zha_toolkit/__init__.py` | init. |\n"
-        "| `custom_components/zha_toolkit/manifest.json` | manifest. |\n"
-        "| `custom_components/zha_toolkit/services.yaml` | services. |\n"
-        "| `custom_components/zha_toolkit/translations/en.json`"
-        " | translation. |\n"
-        "| `hacs.json` | HACS config. |\n"
-        "| `tests/conftest.py` | test config. |\n",
-        encoding="utf-8")
+
+    rows = [
+        "| `MANIFEST.md` | manifest. |",
+        "| `custom_components/zha_toolkit/__init__.py` | init. |",
+        "| `custom_components/zha_toolkit/manifest.json` | manifest. |",
+        "| `custom_components/zha_toolkit/services.yaml` | services. |",
+        "| `custom_components/zha_toolkit/translations/en.json` | en. |",
+        "| `hacs.json` | HACS config. |",
+        "| `tests/conftest.py` | test config. |",
+    ]
+    header = "# MANIFEST\n\n| File | Role |\n| ---- | ---- |\n"
+    body = "\n".join(rows) + "\n"
+    (root / "MANIFEST.md").write_text(header + body, encoding="utf-8")
 
 
 def selftest() -> None:
@@ -208,8 +207,9 @@ def selftest() -> None:
         assert any("b.txt not listed" in p for p in problems), problems
 
         mf = root / "MANIFEST.md"
-        mf.write_text(mf.read_text(encoding="utf-8")
-                      + "| `gone.txt` | ghost |\n", encoding="utf-8")
+        current = mf.read_text(encoding="utf-8")
+        ghost = current + "| `gone.txt` | ghost |\n"
+        mf.write_text(ghost, encoding="utf-8")
         _, problems = run_checks(root)
         assert any("gone.txt" in p for p in problems), problems
 
@@ -220,12 +220,14 @@ def selftest() -> None:
 
         (component / "manifest.json").write_text(
             json.dumps({"domain": "other", "requirements": []}),
-            encoding="utf-8")
+            encoding="utf-8",
+        )
         _, problems = run_checks(root)
-        assert any("expected 'zha_toolkit'" in p for p in problems), problems
+        assert any("expected domain" in p for p in problems), problems
 
         (component / "services.yaml").write_text(
-            "# no service keys here\n", encoding="utf-8")
+            "# no service keys here\n", encoding="utf-8"
+        )
         _, problems = run_checks(root)
         assert any("services.yaml" in p for p in problems), problems
 
@@ -237,12 +239,9 @@ def selftest() -> None:
 
 
 def main(argv: list) -> int:
-    ap = argparse.ArgumentParser(
-        description="Structural checks (manifest coverage first).")
-    ap.add_argument("--root", default=str(repo_root()),
-                    help="repository root (default: auto-detected)")
-    ap.add_argument("--selftest", action="store_true",
-                    help="run the built-in asserts and exit")
+    ap = argparse.ArgumentParser(description="Structural checks.")
+    ap.add_argument("--root", default=str(repo_root()))
+    ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args(argv)
     if args.selftest:
         selftest()

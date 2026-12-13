@@ -12,7 +12,7 @@ repos:
         language: python
         types: [markdown]
         # SKILL.md files carry YAML frontmatter, which mdformat mangles
-        exclude: ^(\.agents/skills/|MANIFEST\.md)$
+        exclude: ^(\.agents/skills/|docs/|MANIFEST\.md)$
         args: [--wrap, '75', --number]
         additional_dependencies:
           - mdformat-toc
