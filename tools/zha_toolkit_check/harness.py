@@ -17,8 +17,9 @@ Usage:
   python3 tools/zha_toolkit_check/harness.py [--root DIR] [--selftest]
 
 The file carries no shebang on purpose: files landing through the
-repository hosting API get mode 100644 and a shebang would fail the
-check-shebang-scripts-are-executable hook. Invoke through python3.
+repository hosting API get mode 100644 and a shebang would fail
+the check-shebang-scripts-are-executable hook. Invoke through
+python3.
 """
 
 import argparse
@@ -167,9 +168,7 @@ def build_fixture(root: Path) -> None:
     (component / "manifest.json").write_text(
         json.dumps(manifest_data), encoding="utf-8"
     )
-    (component / "translations" / "en.json").write_text(
-        "{}", encoding="utf-8"
-    )
+    (component / "translations" / "en.json").write_text("{}", encoding="utf-8")
     (component / "services.yaml").write_text(
         "execute:\n  description: run a command\n", encoding="utf-8"
     )
