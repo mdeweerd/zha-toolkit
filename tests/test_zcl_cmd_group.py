@@ -202,9 +202,7 @@ async def test_zcl_cmd_unknown_group_raises():
 async def _call_zcl_cmd(hass, gateway, gateway_hass, params, data):
     """Patch the toolkit plumbing and call the service."""
     with (
-        mock.patch.object(
-            toolkit.u, "get_zha_gateway", return_value=gateway
-        ),
+        mock.patch.object(toolkit.u, "get_zha_gateway", return_value=gateway),
         mock.patch.object(
             toolkit.u, "get_zha_gateway_hass", return_value=gateway_hass
         ),

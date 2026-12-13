@@ -195,8 +195,8 @@ async def zcl_cmd(app, listener, ieee, cmd, data, service, params, event_data):
 async def zcl_cmd_group(group, params, event_data):
     """Send the command to all members of a zigbee group."""
     from zigpy import types as t
-    from zigpy.zcl import foundation
     from zigpy.group import GroupCluster
+    from zigpy.zcl import foundation
 
     # Cluster to send command to
     cluster_id = params[p.CLUSTER_ID]
@@ -231,9 +231,9 @@ async def zcl_cmd_group(group, params, event_data):
         # zigpy only instantiates registered clusters: use a bare
         # group cluster for manufacturer-specific cluster ids.
         cluster = GroupCluster(group.endpoint, is_server=True)
-        cluster.cluster_id = cluster_id
+        cluster.cluster_id = t.uint16_t(cluster_id)
 
-    org_cluster_cmd_defs = {}
+    org_cluster_cmd_defs: dict[int, Any] = {}
 
     # Exception caught in the try/catch below to throw after
     #   restoring cluster definitions
