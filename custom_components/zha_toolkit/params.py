@@ -78,6 +78,7 @@ class SERVICE_consts:  # pylint: disable=too-few-public-methods
     HA_SET_STATE = "ha_set_state"
     IEEE_PING = "ieee_ping"
     LEAVE = "leave"
+    MISC_PERMIT = "misc_permit"
     MISC_REINITIALIZE = "misc_reinitialize"
     MISC_REINTERVIEW = "misc_reinterview"
     MISC_SETTIME = "misc_settime"

@@ -263,6 +263,105 @@ async def reconfigure(
     )
 
 
+class _PairingEvents:
+    """zigpy listener bridging pairing callbacks to HA events."""
+
+    def __init__(self, hass):
+        """Store the hass object to fire events on."""
+        self._hass = hass
+        self.active = False
+        self.joined: list[dict] = []
+
+    def device_joined(self, device):
+        """A device joined through the open permit window."""
+        if not self.active:
+            return
+        info = {"ieee": str(device.ieee), "nwk": device.nwk}
+        if info not in self.joined:
+            self.joined.append(info)
+        self._hass.bus.async_fire("zha_toolkit_device_joined", info)
+
+    def device_initialized(self, device, *args, **kwargs):
+        """A joining device finished its interview."""
+        if not self.active:
+            return
+        info = {"ieee": str(device.ieee), "nwk": device.nwk}
+        self._hass.bus.async_fire("zha_toolkit_device_initialized", info)
+
+
+async def misc_permit(
+    app, listener, ieee, cmd, data, service, params, event_data
+):
+    """Open or close the permit-to-join window, with pairing events.
+
+    Fires `zha_toolkit_pairing_started` when the window opens,
+    `zha_toolkit_device_joined` for every device joining through it
+    and `zha_toolkit_pairing_stopped` when it closes (issue #234).
+
+    Calling the command again while a window is open restarts it: the
+    pending stopped event of the previous window is cancelled and the
+    join list restarts empty.
+
+    ieee -- optional router to permit joining through
+    data -- duration in seconds (default 60, 0 closes the window)
+    """
+    from homeassistant.helpers.event import async_call_later
+
+    hass = u.get_hass(listener)
+
+    duration = 60 if data in (None, "") else u.str2int(data)
+    if not isinstance(duration, int) or duration < 0:
+        raise ValueError(f"Invalid duration for {cmd}: {data!r}")
+    if duration > 254:
+        raise ValueError(f"Maximum duration is 254 seconds for {cmd}")
+
+    state = getattr(app, "zha_toolkit_pairing", None)
+    if state is None:
+        pairing = _PairingEvents(hass)
+        app.add_listener(pairing)
+        state = {"timer": None, "listener": pairing}
+        app.zha_toolkit_pairing = state
+    pairing = state["listener"]
+    if state["timer"] is not None:
+        # Restarting: cancel the pending stopped event
+        state["timer"]()
+        state["timer"] = None
+    pairing.active = False
+    pairing.joined = []
+
+    node = str(ieee) if ieee is not None else None
+
+    if duration == 0:
+        # Close the window: the coordinator no longer accepts joins.
+        await app.permit(0, node=ieee)
+        payload = {"duration": 0, "node": node, "joined": pairing.joined}
+        hass.bus.async_fire("zha_toolkit_pairing_stopped", payload)
+        event_data["result"] = payload
+        return
+
+    await app.permit(duration, node=ieee)
+    pairing.active = True
+
+    def _fire_pairing_stopped(now):
+        state["timer"] = None
+        pairing.active = False
+        payload = {
+            "duration": duration,
+            "node": node,
+            "joined": pairing.joined,
+        }
+        hass.bus.async_fire("zha_toolkit_pairing_stopped", payload)
+
+    state["timer"] = async_call_later(hass, duration, _fire_pairing_stopped)
+
+    payload = {
+        "duration": duration,
+        "node": node,
+        "joined": pairing.joined,
+    }
+    hass.bus.async_fire("zha_toolkit_pairing_started", payload)
+    event_data["result"] = payload
+
 async def misc_settime(
     app, listener, ieee, cmd, data, service, params, event_data
 ):

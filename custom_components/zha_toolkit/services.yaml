@@ -43,6 +43,7 @@ execute:
             - handle_join
             - ieee_ping
             - leave
+            - misc_permit
             - misc_reinitialize
             - misc_settime
             - ota_notify
@@ -1846,6 +1847,35 @@ reconfigure:
       selector:
         entity:
           integration: zha
+misc_permit:
+  name: Permit joining with pairing events
+  description: >-
+    Open or close the permit-to-join window and fire events on the
+    Home Assistant bus: zha_toolkit_pairing_started when the window
+    opens, zha_toolkit_device_joined for every device joining, and
+    zha_toolkit_pairing_stopped when the window closes.  The stopped
+    event lists the devices that joined.
+  fields:
+    ieee:
+      name: Router Reference
+      description: >-
+        Entity name, device name, or IEEE address of the router to
+        permit joining through (coordinator when not set)
+      example: 00:0d:6f:00:05:7d:2d:34
+      selector:
+        entity:
+          integration: zha
+    command_data:
+      name: Duration
+      description: >-
+        Duration of the window in seconds (default 60, 0 closes the
+        window and fires the stopped event)
+      example: 60
+      selector:
+        number:
+          min: 0
+          max: 254
+          mode: box
 misc_settime:
   name: Set Time
   description: Set Time Cluster attributes (Time, DST - except TimeStatus)
