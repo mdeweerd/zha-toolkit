@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # run-tests.sh - local check and test launcher for zha-toolkit.
 #
 # Mirrors the repository CI on a development host:
@@ -19,6 +20,7 @@
 # The file carries no shebang on purpose: files landing through the
 # repository hosting API get mode 100644 and a shebang would fail
 # the check-shebang-scripts-are-executable hook. Invoke with bash.
+# The shell directive on line 1 sets the shell for shellcheck (SC2148).
 
 set -euo pipefail
 
