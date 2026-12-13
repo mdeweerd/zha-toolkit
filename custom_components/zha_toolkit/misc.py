@@ -362,6 +362,7 @@ async def misc_permit(
     hass.bus.async_fire("zha_toolkit_pairing_started", payload)
     event_data["result"] = payload
 
+
 async def misc_settime(
     app, listener, ieee, cmd, data, service, params, event_data
 ):

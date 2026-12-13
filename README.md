@@ -1300,8 +1300,8 @@ data:
 - `zha_toolkit_device_joined`: a device joined, with its IEEE and NWK.
 - `zha_toolkit_pairing_stopped`: the window closed, with the join list.
 
-The `zha_toolkit_pairing_stopped` event lists the devices that joined.
-Each joined device also fires `zha_toolkit_device_joined` immediately.
+The `zha_toolkit_pairing_stopped` event lists the devices that joined. Each
+joined device also fires `zha_toolkit_device_joined` immediately.
 
 ```yaml
 action: zha_toolkit.misc_permit
@@ -1312,8 +1312,9 @@ data:
   command_data: 60
 ```
 
-A new call while a window is open restarts the window and the lists.
-Use `command_data: 0` to close the window on demand.
+A new call while a window is open restarts the window and the lists. Use
+`command_data: 0` to close the window on demand.
+
 ### `misc_reinitialize`: Reinitialize device
 
 `misc_reinitialize` is a pretty dirty (white-hat) hack to reinitialize a
