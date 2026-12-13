@@ -1,0 +1,28 @@
+---
+name: harness
+on:
+  pull_request:
+  push:
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the structural harness (selftest then tree)
+        run: |
+          python3 --version
+          python3 tools/zha_toolkit_check/harness.py --selftest 2>&1 | tee harness.log
+          python3 tools/zha_toolkit_check/harness.py 2>&1 | tee -a harness.log
+      - name: Surface the failure as annotations
+        if: failure()
+        run: |
+          tail -12 harness.log | cut -c1-400 | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done
+      - name: Provide log as artifact
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: harness-log
+          path: harness.log
+          retention-days: 2
