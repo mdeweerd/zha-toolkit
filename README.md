@@ -91,6 +91,7 @@ ZHA Toolkit can also:
   - [`zdo_scan_now`: Do a topology scan](#zdo_scan_now-do-a-topology-scan)
   - [Join & Network presence related](#join--network-presence-related)
     - [`handle_join`: Handle join - rediscover device](#handle_join-handle-join---rediscover-device)
+    - [`misc_permit`: Permit joining with pairing events](#misc_permit-permit-joining-with-pairing-events)
     - [`misc_reinitialize`: Reinitialize device](#misc_reinitialize-reinitialize-device)
     - [`misc_reinterview`: Re-interview device (ZHA "Reconfigure")](#misc_reinterview-re-interview-device-zha-reconfigure)
     - [`reconfigure`: Reconfigure device (ZHA "Reconfigure" action)](#reconfigure-reconfigure-device-zha-reconfigure-action)
@@ -1290,6 +1291,29 @@ data:
   # NWK address of device that joined (must be exact)
   command_data: 0x604e
 ```
+
+### `misc_permit`: Permit joining with pairing events
+
+`misc_permit` opens or closes the permit-to-join window (issue #234).
+
+- `zha_toolkit_pairing_started`: the window opened, with its duration.
+- `zha_toolkit_device_joined`: a device joined, with its IEEE and NWK.
+- `zha_toolkit_pairing_stopped`: the window closed, with the join list.
+
+The `zha_toolkit_pairing_stopped` event lists the devices that joined. Each
+joined device also fires `zha_toolkit_device_joined` immediately.
+
+```yaml
+action: zha_toolkit.misc_permit
+data:
+  # Optional: router to permit joining through (coordinator by default)
+  ieee: 00:12:4b:00:22:08:ed:1a
+  # Duration in seconds (default 60, 0 closes the window)
+  command_data: 60
+```
+
+A new call while a window is open restarts the window and the lists. Use
+`command_data: 0` to close the window on demand.
 
 ### `misc_reinitialize`: Reinitialize device
 

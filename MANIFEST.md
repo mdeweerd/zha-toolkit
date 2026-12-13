@@ -109,6 +109,7 @@ Excluded from mdformat and prettier: the rows stay byte-stable.
 | `tests/conftest.py` | test configuration and fixtures. |
 | `tests/test_binds.py` | binding and group tests. |
 | `tests/test_config_flow.py` | config flow tests. |
+| `tests/test_misc_permit.py` | misc_permit pairing events tests. |
 | `tests/test_reconfigure.py` | reconfigure service tests. |
 | `tests/test_service_timeout.py` | service timeout tests. |
 | `tests/test_translations.py` | translation completeness tests. |

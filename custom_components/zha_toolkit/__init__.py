@@ -401,6 +401,15 @@ SERVICE_SCHEMAS = {
         },
         extra=vol.ALLOW_EXTRA,
     ),
+    S.MISC_PERMIT: vol.Schema(
+        {
+            vol.Optional(ATTR_IEEE): vol.Any(
+                cv.entity_id_or_uuid, t.EUI64.convert
+            ),
+            vol.Optional(ATTR_COMMAND_DATA): vol.Coerce(int),
+        },
+        extra=vol.ALLOW_EXTRA,
+    ),
     S.MISC_REINITIALIZE: vol.Schema(
         {
             vol.Required(ATTR_IEEE): vol.Any(
