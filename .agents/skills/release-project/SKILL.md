@@ -12,7 +12,7 @@ license: MIT
 allowed-tools: Read Write Edit Bash Grep Glob
 metadata:
   author: mdeweerd
-  version: "1.5"
+  version: "1.6"
   domain: devops
   complexity: intermediate
   language: multi
@@ -34,13 +34,16 @@ custom component: `hacs.json` declares `zip_release: true` with filename
 release is not complete until the zip is attached and its manifest version
 matches the tag.
 
-**Release subject rule**: every published release — full or beta — must set
-the release subject (the release `name`/title) to the drafter's name-template
-prefix plus a short, meaningful English subject describing the user-facing
-change (e.g. `v1.2.5 🧰 Fix unbind_coordinator removing group bindings`). Never
-publish with the bare tag or the icon-only draft name. For a beta, tag with a
-prerelease suffix (e.g. `vX.Y.Z-beta.1`) and publish with `prerelease: true`,
-and still set the subject; verify afterwards with
+**Release subject rule**: every published release — full or pre-release —
+must set the release subject (the release `name`/title) to the drafter's
+name-template prefix plus a short, meaningful English subject describing the
+user-facing change (e.g. `v1.2.5 🧰 Fix unbind_coordinator removing group
+bindings`). Never publish with the bare tag or the icon-only draft name.
+
+**Pre-release tagging rule**: a pre-release (beta) uses the plain next-version
+tag (e.g. `vX.Y.Z`), NOT a `-beta.N` suffix — this repo's convention (see
+v2.0.0, v1.2.3, … all tagged plain and marked `prerelease: true`). Publish with
+`prerelease: true` and still set the subject; verify afterwards with
 `gh release view "vX.Y.Z" --json name`.
 
 ## When to Use
