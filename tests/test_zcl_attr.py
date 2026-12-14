@@ -105,9 +105,7 @@ def test_attr_read_unknown_attribute_raises():
     """attr_read fails when the attribute id is not determinable."""
     event_data: dict = {"errors": []}
 
-    with mock.patch.object(
-        zcl_attr.u, "get_attr_id", lambda cl, ref: None
-    ):
+    with mock.patch.object(zcl_attr.u, "get_attr_id", lambda cl, ref: None):
         with pytest.raises(ValueError, match="Could not determine"):
             _run(
                 zcl_attr.attr_read,
@@ -122,6 +120,7 @@ def test_attr_read_unknown_attribute_raises():
 
 def test_attr_write_handler():
     """attr_write encodes, writes and reports the write status."""
+
     async def fake_write(cluster, attrs, manufacturer=None, tries=None):
         assert len(attrs) == 1
         status = mock.Mock(status=f.Status.SUCCESS)
