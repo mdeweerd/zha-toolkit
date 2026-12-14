@@ -1583,7 +1583,7 @@ ZigBee Cluster Library Frame
 `kwargs` allows passing arbitrary keyword arguments to the underlying ZHA
 cluster command handler. This enables, for instance, sending an IR remote
 code to the cluster command handler in the Tuya TS1201 quirk (see
-https://github.com/ferehcarb/zha-device-handlers/blob/fd90c398bd746df22a5cd55e53cd3134fbd7e009/zhaquirks/tuya/ts1201.py#L125).
+https://github.com/zigpy/zha-device-handlers/blob/fd90c398bd746df22a5cd55e53cd3134fbd7e009/zhaquirks/tuya/ts1201.py#L125).
 
 ```yaml
 action: zha_toolkit.zcl_cmd
