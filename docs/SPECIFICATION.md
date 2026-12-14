@@ -75,6 +75,8 @@ Acceptance: attributes are read, written and reporting is configured.
 
 The target is a device or a cluster; `zcl_cmd` also accepts a group.
 
+Covered by tests/test_zcl_attr.py (read, write and report paths).
+
 ### FR-4 ZDO and device management
 
 Services:
