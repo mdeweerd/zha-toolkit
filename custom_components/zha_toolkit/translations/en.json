@@ -1387,7 +1387,11 @@
       "fields": {
         "ieee": {
           "name": "Device Reference",
-          "description": "Entity name, device name, or IEEE address of the node to send\\ command to"
+          "description": "Entity name, device name, or IEEE address of the node to send\\ command to. Omit when 'group' is used."
+        },
+        "group": {
+          "name": "Group Reference",
+          "description": "Zigbee group id (e.g. 0x0012), group name, or ZHA group entity id. Sends the command to all group members instead of to a single device (ieee)."
         },
         "manf": {
           "name": "Manufacturer Id",

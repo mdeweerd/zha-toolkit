@@ -7,6 +7,7 @@ class USER_PARAMS_consts:  # pylint: disable=too-few-public-methods
     CMD = "cmd"
     ENDPOINT = "endpoint"
     DST_ENDPOINT = "dst_endpoint"
+    GROUP = "group"
     CLUSTER = "cluster"
     ATTRIBUTE = "attribute"
     ATTR_TYPE = "attr_type"

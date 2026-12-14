@@ -113,5 +113,7 @@ Excluded from mdformat and prettier: the rows stay byte-stable.
 | `tests/test_reconfigure.py` | reconfigure service tests. |
 | `tests/test_service_timeout.py` | service timeout tests. |
 | `tests/test_translations.py` | translation completeness tests. |
+| `tests/test_zcl_attr.py` | attribute service handler tests. |
+| `tests/test_zcl_cmd_group.py` | zcl_cmd group support tests. |
 | `tests/test_zha_devices_response.py` | zha_devices response tests. |
 | `tools/zha_toolkit_check/harness.py` | structural checks harness. |

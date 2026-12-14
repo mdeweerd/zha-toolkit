@@ -2411,12 +2411,21 @@ zcl_cmd:
       name: Device Reference
       description: >-
         Entity name, device name, or IEEE address of the node to send\
-        command to
+        command to. Omit when 'group' is used.
       example: 00:0d:6f:00:05:7d:2d:34
-      required: true
+      required: false
       selector:
         entity:
           integration: zha
+    group:
+      name: Group Reference
+      description: >-
+        Zigbee group id (e.g. 0x0012), group name, or ZHA group entity
+        id. Sends the command to all group members instead of to a
+        single device (ieee).
+      example: 0x0012
+      selector:
+        text:
     manf:
       name: Manufacturer Id
       description: Manufacturer id (0 = No manufacturer id, empty=possibly automatic)

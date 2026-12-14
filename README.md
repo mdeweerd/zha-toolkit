@@ -105,6 +105,7 @@ ZHA Toolkit can also:
     - [`zcl_cmd` Example: "Recall Scene"](#zcl_cmd-example-recall-scene)
     - [`zcl_cmd` Example: "Add Scene"](#zcl_cmd-example-add-scene)
     - [`zcl_cmd` Example: Pass keyword arguments](#zcl_cmd-example-pass-keyword-arguments)
+    - [`zcl_cmd` Example: Send a command to a group](#zcl_cmd-example-send-a-command-to-a-group)
   - [Group related services](#group-related-services)
     - [`add_group`](#add_group)
     - [`get_groups`](#get_groups)
@@ -1594,6 +1595,26 @@ data:
   kwargs:
     code: BXcjrhE/AuATAQF+BuAVA8AB4Acn4AMBQBvgBwFAE8ADB92ZdyPMCD8C
 ```
+
+### `zcl_cmd` Example: Send a command to a group
+
+The `group` parameter sends the command to a group instead of `ieee`.
+
+The group is a group id, a group name, or a ZHA group entity id.
+
+Example: send `off` to cluster `6` command `0` of group `0x0012`:
+
+```yaml
+service: zha_toolkit.zcl_cmd
+data:
+  group: 0x0012
+  cluster: 6
+  cmd: 0
+```
+
+A group has no endpoint: the command is sent to the group address.
+
+The group request returns a default success response.
 
 ## Group related services
 

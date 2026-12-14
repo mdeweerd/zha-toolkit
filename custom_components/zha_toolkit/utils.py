@@ -428,6 +428,49 @@ async def get_device(app, listener, reference):
     return app.get_device(ieee)
 
 
+def get_group(app, listener, reference):
+    """
+    Get a zigpy Group instance for the reference.
+    Reference can be a group id, group name, or ZHA group
+    entity id.
+    """
+    group_id = None
+
+    if isinstance(reference, str) and "." in reference:
+        # ZHA group entities have a unique_id of the form
+        # f"{domain}_zha_group_0x{group_id:04x}" (HA core zha).
+        from homeassistant.helpers import entity_registry
+
+        registry = entity_registry.async_get(get_hass(listener))
+        entry = registry.async_get(reference)
+        if entry is not None and entry.unique_id is not None:
+            prefix = f"{entry.domain}_zha_group_0x"
+            if entry.unique_id.startswith(prefix):
+                try:
+                    group_id = int(entry.unique_id.split("_")[-1], 16)
+                except ValueError:
+                    group_id = None
+
+    if group_id is None:
+        group_id = str2int(reference)
+
+    if isinstance(group_id, int):
+        if group_id in app.groups:
+            return app.groups[group_id]
+        msg = f"Unknown group 0x{group_id:04X} ({reference!r})"
+        LOGGER.error(msg)
+        raise ValueError(msg)
+
+    # Not numeric: try a group name
+    for group in app.groups.values():
+        if group.name == reference:
+            return group
+
+    msg = f"Unknown group reference {reference!r}"
+    LOGGER.error(msg)
+    raise ValueError(msg)
+
+
 def get_coordinator_ieee(app):
     """Return the coordinator's IEEE address.
 
