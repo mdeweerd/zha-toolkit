@@ -439,9 +439,9 @@ def get_group(app, listener, reference):
     if isinstance(reference, str) and "." in reference:
         # ZHA group entities have a unique_id of the form
         # f"{domain}_zha_group_0x{group_id:04x}" (HA core zha).
-        from homeassistant.helpers import entity_registry as er
+        from homeassistant.helpers import entity_registry
 
-        registry = er.async_get(get_hass(listener))
+        registry = entity_registry.async_get(get_hass(listener))
         entry = registry.async_get(reference)
         if entry is not None and entry.unique_id is not None:
             prefix = f"{entry.domain}_zha_group_0x"
