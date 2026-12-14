@@ -1387,7 +1387,11 @@
       "fields": {
         "ieee": {
           "name": "裝置參照",
-          "description": "要傳送指令的節點之實體名稱、裝置名稱或 IEEE 位址"
+          "description": "要傳送指令的節點之實體名稱、裝置名稱或 IEEE 位址。使用 'group' 時可省略。"
+        },
+        "group": {
+          "name": "群組參照",
+          "description": "Zigbee 群組 ID（如 0x0012）、群組名稱或 ZHA 群組實體 ID。將指令傳送給群組的所有成員，而非單一裝置（ieee）。"
         },
         "manf": {
           "name": "製造商 ID",

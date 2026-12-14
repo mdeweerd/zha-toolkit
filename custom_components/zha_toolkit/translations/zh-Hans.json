@@ -1387,7 +1387,11 @@
       "fields": {
         "ieee": {
           "name": "设备引用",
-          "description": "发送命令的目标节点的实体名称、设备名称或 IEEE 地址"
+          "description": "发送命令的目标节点的实体名称、设备名称或 IEEE 地址。使用 'group' 时可省略。"
+        },
+        "group": {
+          "name": "组引用",
+          "description": "Zigbee 组 ID（如 0x0012）、组名称或 ZHA 组实体 ID。将命令发送给组的所有成员，而不是单个设备（ieee）。"
         },
         "manf": {
           "name": "制造商 ID",
