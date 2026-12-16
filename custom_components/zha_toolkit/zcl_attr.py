@@ -569,7 +569,7 @@ async def attr_write(  # noqa: C901
                 == compare_val.serialize()
                 if use_serialize
                 else result_read[0][  # type: ignore[index]
-                    attr_id]  # type: ignore[union-attr]
+                attr_id]  # type: ignore[union-attr]
                 == compare_val
             )
         )
