@@ -28,7 +28,7 @@ repos:
     rev: 747ea8f09d32450954f378aa0ab083216822c379  # 1.21.0
     hooks:
       - id: blacken-docs
-        additional_dependencies: [black==26.10.1]
+        additional_dependencies: [black==26.12.0]
         stages: [manual]  # Manual because already done by mdformat-black
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # v6.0.0
@@ -79,7 +79,7 @@ repos:
         # args: [-x,-e2086,-e2004,-e2207,-e2002,-e2116]
         # args: ["--severity=warning"]  # Optionally only show errors and warnings
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # v0.17.6
+    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # v0.17.7
     hooks:
       # Note, added for future reference, not used
       - id: ruff
@@ -92,7 +92,7 @@ repos:
       - id: pyupgrade
         args: [--py39-plus]
   - repo: https://github.com/psf/black
-    rev: 258e7dbf348bc23cb70b8cdf693481c04634ebcc  # 26.10.1
+    rev: d90b523343f036139c25bec90a5f3cc13945b33f  # 26.12.0
     hooks:
       - id: black
         args: [--safe, --quiet, -l 79]
@@ -112,7 +112,7 @@ repos:
       - id: flake8
         additional_dependencies:
           # - pyproject-flake8>=0.0.1a5
-          - flake8-bugbear>=26.11.22
+          - flake8-bugbear>=26.12.12
           - flake8-comprehensions>=3.17.0
           - flake8-2020>=1.8.1
           - mccabe>=0.7.0
@@ -158,7 +158,7 @@ repos:
         additional_dependencies:
           - zigpy==2.5.2
           - types_aiofiles>=25.1.0.20261107
-          - types_pytz>=2026.6.0.20261202
+          - types_pytz>=2026.6.0.20261206
           # - cryptography==3.3.2  # Compatible/Available on cygwin
           #- homeassistant-stubs>=2023.1.7
           #- pydantic
