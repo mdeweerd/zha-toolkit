@@ -5,30 +5,39 @@ change-template: '- #$NUMBER $TITLE @$AUTHOR'
 sort-direction: ascending
 categories:
   - title: 🚀 Features
-    labels:
-      - feature
-      - enhancement
+    when:
+      labels:
+        - feature
+        - enhancement
 
   - title: 🐛 Bug Fixes
-    labels:
-      - fix
-      - bugfix
-      - bug
+    when:
+      labels:
+        - fix
+        - bugfix
+        - bug
 
   - title: 🧰 Maintenance
-    label: chore
+    when:
+      label: chore
 
-version-resolver:
-  major:
-    labels:
-      - major
-  minor:
-    labels:
-      - minor
-  patch:
-    labels:
-      - patch
-  default: patch
+  - type: version-resolver
+    semver-increment: major
+    when:
+      labels:
+        - major
+
+  - type: version-resolver
+    semver-increment: minor
+    when:
+      labels:
+        - minor
+
+  - type: version-resolver
+    semver-increment: patch
+    when:
+      labels:
+        - patch
 template: |
   ## Changes
 
@@ -37,9 +46,9 @@ template: |
   ## ⭐️ Thank you so much for helping out to keep this integration awesome
   $CONTRIBUTORS
 autolabeler:
-  - label: bug
+  - labels: [bug]
     branch:
       - /fix\/.+/
-  - label: enhancement
+  - labels: [enhancement]
     branch:
       - /feature\/.+/

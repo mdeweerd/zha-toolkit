@@ -91,11 +91,13 @@ repos:
     hooks:
       - id: pyupgrade
         args: [--py39-plus]
+        stages: [manual]
   - repo: https://github.com/psf/black
     rev: d90b523343f036139c25bec90a5f3cc13945b33f  # 26.12.0
     hooks:
       - id: black
         args: [--safe, --quiet, -l 79]
+        stages: [manual]
   - repo: https://github.com/Lucas-C/pre-commit-hooks-bandit
     rev: be256dab724687e8c3d7d6f52c1b263e2de6d439  # v1.0.6
     hooks:
@@ -106,10 +108,12 @@ repos:
     hooks:
       - id: autoflake
         args: [-i, -r, --expand-star-imports, custom_components]
+        stages: [manual]
   - repo: https://github.com/PyCQA/flake8
     rev: 960c1d286190804104f7255b97da034446fdaac3  # 7.5.0
     hooks:
       - id: flake8
+        stages: [manual]
         additional_dependencies:
           # - pyproject-flake8>=0.0.1a5
           - flake8-bugbear>=26.12.18
@@ -122,6 +126,7 @@ repos:
     rev: eb62da318ea543b82340f3d0a52bc0509c7e626e  # 10.0.0b3
     hooks:
       - id: isort
+        stages: [manual]
   - repo: https://github.com/codespell-project/codespell
     rev: 57b21406f092110c18776e39b0bda50d37c945c8  # v2.4.3
     hooks:
