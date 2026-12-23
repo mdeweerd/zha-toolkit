@@ -79,7 +79,7 @@ repos:
         # args: [-x,-e2086,-e2004,-e2207,-e2002,-e2116]
         # args: ["--severity=warning"]  # Optionally only show errors and warnings
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # v0.17.7
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # v0.17.8
     hooks:
       # Note, added for future reference, not used
       - id: ruff
@@ -112,7 +112,7 @@ repos:
       - id: flake8
         additional_dependencies:
           # - pyproject-flake8>=0.0.1a5
-          - flake8-bugbear>=26.12.12
+          - flake8-bugbear>=26.12.18
           - flake8-comprehensions>=3.17.0
           - flake8-2020>=1.8.1
           - mccabe>=0.7.0
@@ -158,7 +158,7 @@ repos:
         additional_dependencies:
           - zigpy==2.5.2
           - types_aiofiles>=25.1.0.20261107
-          - types_pytz>=2026.6.0.20261206
+          - types_pytz>=2026.6.0.20261217
           # - cryptography==3.3.2  # Compatible/Available on cygwin
           #- homeassistant-stubs>=2023.1.7
           #- pydantic
