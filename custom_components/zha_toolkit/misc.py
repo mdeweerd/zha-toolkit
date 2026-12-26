@@ -1,4 +1,5 @@
 import asyncio
+import importlib
 import logging
 
 import zigpy.types as t
@@ -29,9 +30,14 @@ async def backup(app, listener, ieee, cmd, data, service, params, event_data):
     """Backup Coordinator Configuration."""
 
     radio_type = u.get_radiotype(app)
+    hass = u.get_hass(listener)
+    package = __package__
+
+    def _import_module(name: str):
+        return importlib.import_module(f".{name}", package=package)
 
     if radio_type == u.RadioType.ZNP:
-        from . import znp
+        znp = await hass.async_add_import_executor_job(_import_module, "znp")
 
         await znp.znp_backup(
             app,
@@ -54,7 +60,7 @@ async def backup(app, listener, ieee, cmd, data, service, params, event_data):
             params=params,
         )
     elif radio_type == u.RadioType.EZSP:
-        from . import ezsp
+        ezsp = await hass.async_add_import_executor_job(_import_module, "ezsp")
 
         await ezsp.ezsp_backup(
             app,
