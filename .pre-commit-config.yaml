@@ -1,6 +1,6 @@
 ---
 files: ^(.*\.(py|json|md|sh|yaml|cfg|txt))$
-exclude: ^(\.[^/]*cache/.*|.*/_user.py|custom_components/zha_toolkit/local/.*)$
+exclude: ^(\.[^/]*cache/.*|.*/_user.py|custom_components/zha_toolkit/local/.*|TODO\.md|PLAN\.md)$
 repos:
   - repo: https://github.com/executablebooks/mdformat
     # Do this before other tools "fixing" the line endings
@@ -12,7 +12,7 @@ repos:
         language: python
         types: [markdown]
         # SKILL.md files carry YAML frontmatter, which mdformat mangles
-        exclude: ^(\.agents/.*|docs/.*|MANIFEST\.md)$
+        exclude: ^(\.agents/.*|docs/.*|MANIFEST\.md|TODO\.md|PLAN\.md)$
         args: [--wrap, '75', --number]
         additional_dependencies:
           - mdformat-toc
