@@ -599,6 +599,7 @@ async def attr_write(  # noqa: C901
             attr_write_list,
             manufacturer=params[p.MANF],
             tries=params[p.TRIES],
+            expect_reply=params[p.EXPECT_REPLY],
         )
 
         event_data["result_write"] = result_write

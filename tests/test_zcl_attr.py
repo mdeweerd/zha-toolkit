@@ -11,7 +11,7 @@ from unittest import mock
 import pytest
 from zigpy.typing import UNDEFINED
 from zigpy.zcl import foundation as f
-from zigpy.zcl.clusters.basic import Basic
+from zigpy.zcl.clusters.general import Basic
 
 from custom_components.zha_toolkit import zcl_attr
 from custom_components.zha_toolkit.params import INTERNAL_PARAMS as p
@@ -36,6 +36,7 @@ def _params(**extra):
         p.DIR: 0,
         p.MANF: None,
         p.TRIES: 1,
+        p.EXPECT_REPLY: True,
         p.READ_BEFORE_WRITE: True,
         p.READ_AFTER_WRITE: False,
         p.WRITE_IF_EQUAL: False,
@@ -121,7 +122,9 @@ def test_attr_read_unknown_attribute_raises():
 def test_attr_write_handler():
     """attr_write encodes, writes and reports the write status."""
 
-    async def fake_write(cluster, attrs, manufacturer=None, tries=None):
+    async def fake_write(
+        cluster, attrs, manufacturer=None, tries=None, expect_reply=True
+    ):
         assert len(attrs) == 1
         status = mock.Mock(status=f.Status.SUCCESS)
         return [[status]]
@@ -154,6 +157,47 @@ def test_attr_write_handler():
     assert event_data["attr_type"] == "0x20"
     assert event_data["compare_val"] == 5
     assert "result_write" in event_data
+
+
+def test_attr_write_handler_expect_reply_false():
+    """attr_write passes expect_reply=False through to the write call."""
+    captured = {}
+
+    async def fake_write(
+        cluster, attrs, manufacturer=None, tries=None, expect_reply=True
+    ):
+        captured["expect_reply"] = expect_reply
+        assert len(attrs) == 1
+        status = mock.Mock(status=f.Status.SUCCESS)
+        return [[status]]
+
+    event_data: dict = {}
+    params = _params(
+        **{
+            p.ATTR_TYPE: 0x20,
+            p.ATTR_VAL: "5",
+            p.READ_BEFORE_WRITE: False,
+            p.EXPECT_REPLY: False,
+        }
+    )
+
+    with (
+        mock.patch.object(zcl_attr.u, "get_attr_id", lambda cl, ref: ATTR_ID),
+        mock.patch.object(
+            zcl_attr.u, "attr_encode", lambda val, type_: (5, None, 5)
+        ),
+        mock.patch.object(zcl_attr.u, "cluster__write_attributes", fake_write),
+    ):
+        _run(
+            zcl_attr.attr_write,
+            "attr_write",
+            params,
+            event_data,
+            mock.Mock(),
+        )
+
+    assert event_data["success"] is True
+    assert captured["expect_reply"] is False
 
 
 def test_conf_report_handler_success():

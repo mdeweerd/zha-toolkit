@@ -1056,13 +1056,13 @@ def extractParams(  # noqa: C901
 
     # Get expect_reply
     if P.EXPECT_REPLY in rawParams:
-        params[p.EXPECT_REPLY] = str2int(rawParams[P.EXPECT_REPLY]) == 0
+        params[p.EXPECT_REPLY] = str2int(rawParams[P.EXPECT_REPLY]) != 0
 
     if P.DOWNLOAD in rawParams:
         params[p.DOWNLOAD] = str2int(rawParams[P.DOWNLOAD]) != 0
 
     if P.FAIL_EXCEPTION in rawParams:
-        params[p.FAIL_EXCEPTION] = str2int(rawParams[P.FAIL_EXCEPTION]) == 0
+        params[p.FAIL_EXCEPTION] = str2int(rawParams[P.FAIL_EXCEPTION]) != 0
 
     if P.ARGS in rawParams:
         cmd_args = []
@@ -1274,13 +1274,17 @@ async def cluster_read_attributes(
 @retryable(
     (DeliveryError, asyncio.CancelledError, asyncio.TimeoutError), tries=1
 )
-async def cluster__write_attributes(cluster, attrs, manufacturer=None):
+async def cluster__write_attributes(
+    cluster, attrs, manufacturer=None, expect_reply=True
+):
     """Write cluster attributes from cluster, retryable"""
     if is_zigpy_ge("1.2.0"):
         return await cluster.write_attributes_raw(
-            attrs, manufacturer_code=manufacturer
+            attrs, manufacturer_code=manufacturer, expect_reply=expect_reply
         )
-    return await cluster._write_attributes(attrs, manufacturer=manufacturer)
+    return await cluster._write_attributes(
+        attrs, manufacturer=manufacturer, expect_reply=expect_reply
+    )
 
 
 _LOCAL_DIR = os.path.dirname(__file__) + "/local/"
