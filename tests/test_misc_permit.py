@@ -142,7 +142,7 @@ async def test_misc_permit_starts_window(hass: HomeAssistant):
 
 @pytest.mark.asyncio
 async def test_misc_permit_zero_closes_window(hass: HomeAssistant):
-    """command_data 0 closes the window and fires stopped."""
+    """command_data 0 closes an active window and deactivates the listener."""
     hass.data["zha"] = mock.Mock()
     assert await toolkit.async_setup_entry(hass, _mock_entry()) is True
 
@@ -154,15 +154,41 @@ async def test_misc_permit_zero_closes_window(hass: HomeAssistant):
 
     started: list[Event] = []
     stopped: list[Event] = []
+    joined: list[Event] = []
     hass.bus.async_listen(EVENT_STARTED, started.append)
     hass.bus.async_listen(EVENT_STOPPED, stopped.append)
+    hass.bus.async_listen(EVENT_JOINED, joined.append)
 
+    app = gateway.application_controller
+
+    # Open a window first so the listener is active
+    await _call_misc_permit(
+        hass, gateway, gateway_hass, _default_params(), {"command_data": 60}
+    )
+    assert len(started) == 1
+
+    pairing = app.zha_toolkit_pairing["listener"]
+    assert pairing.active is True
+
+    # Joins are forwarded while the window is open
+    dev = mock.Mock()
+    dev.ieee = IEEE
+    dev.nwk = 0x604E
+    pairing.device_joined(dev)
+    await hass.async_block_till_done()
+    assert len(joined) == 1
+
+    # Close the window
     await _call_misc_permit(
         hass, gateway, gateway_hass, _default_params(), {"command_data": 0}
     )
 
-    app = gateway.application_controller
-    app.permit.assert_awaited_once_with(0, node=None)
-    assert not started
+    app.permit.assert_awaited_with(0, node=None)
     assert len(stopped) == 1
     assert stopped[0].data["duration"] == 0
+    assert pairing.active is False
+
+    # Joins are no longer forwarded after closing
+    pairing.device_joined(dev)
+    await hass.async_block_till_done()
+    assert len(joined) == 1
