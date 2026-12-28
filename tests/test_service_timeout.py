@@ -1,6 +1,7 @@
 """Service-level regression tests for Zigbee handler timeouts."""
 
 import asyncio
+import logging
 from unittest import mock
 
 import voluptuous as vol
@@ -9,7 +10,9 @@ from custom_components import zha_toolkit as toolkit
 from custom_components.zha_toolkit.params import INTERNAL_PARAMS as p
 
 
-def _call_failing_service(error, fail_exception):
+def _call_failing_service(
+    error, fail_exception, expect_reply=True, cmd="timeout", extra_params=None
+):
     """Run the registered service with a handler that raises *error*."""
     hass = mock.Mock()
     hass.data = {"zha": object()}
@@ -24,13 +27,16 @@ def _call_failing_service(error, fail_exception):
         p.EVT_FAIL: "read_failed",
         p.EVT_DONE: "read_done",
         p.FAIL_EXCEPTION: fail_exception,
+        p.EXPECT_REPLY: expect_reply,
     }
+    if extra_params:
+        params.update(extra_params)
     with (
         mock.patch.object(
             toolkit, "SERVICE_SCHEMAS", {toolkit.S.EXECUTE: vol.Schema({})}
         ),
         mock.patch.object(
-            toolkit, "command_handler_timeout", failing_handler, create=True
+            toolkit, f"command_handler_{cmd}", failing_handler, create=True
         ),
         mock.patch.object(toolkit.u, "is_ha_ge", return_value=True),
         mock.patch.object(toolkit.u, "get_zha_gateway", return_value=gateway),
@@ -58,7 +64,7 @@ def _call_failing_service(error, fail_exception):
         service = mock.Mock()
         service.data = {
             toolkit.ATTR_IEEE: "00:11:22:33:44:55:66:77",
-            toolkit.ATTR_COMMAND: "timeout",
+            toolkit.ATTR_COMMAND: cmd,
         }
         service.service = toolkit.S.EXECUTE
         service.return_response = True
@@ -108,3 +114,139 @@ def test_unexpected_handler_error_still_raises():
     assert isinstance(raised, ValueError)
     assert str(raised) == "invalid attribute"
     assert events == ["read_failed", "read_done"]
+
+
+def test_delivery_error_expect_reply_false_logs_debug(caplog):
+    """DeliveryError with expect_reply=false on zcl_cmd logs at DEBUG."""
+    from zigpy.exceptions import DeliveryError
+
+    with caplog.at_level(logging.DEBUG):
+        result, raised, _ = _call_failing_service(
+            DeliveryError("Failed to deliver message"),
+            fail_exception=False,
+            expect_reply=False,
+            cmd="zcl_cmd",
+        )
+
+    assert raised is None
+    assert result["success"] is False
+
+    error_logs = [
+        r for r in caplog.records if r.levelno >= logging.ERROR
+    ]
+    debug_logs = [
+        r
+        for r in caplog.records
+        if r.levelno == logging.DEBUG
+        and "expect_reply=false" in r.getMessage()
+    ]
+    assert not error_logs, f"Unexpected ERROR logs: {error_logs}"
+    assert debug_logs, "Expected DEBUG log for delivery failure"
+
+
+def test_delivery_error_expect_reply_true_logs_error(caplog):
+    """DeliveryError with expect_reply=true (default) is logged at ERROR."""
+    from zigpy.exceptions import DeliveryError
+
+    with caplog.at_level(logging.DEBUG):
+        result, raised, _ = _call_failing_service(
+            DeliveryError("Failed to deliver message"),
+            fail_exception=False,
+            expect_reply=True,
+            cmd="zcl_cmd",
+        )
+
+    assert raised is None
+    assert result["success"] is False
+
+    error_logs = [
+        r
+        for r in caplog.records
+        if r.levelno >= logging.ERROR
+        and "Exception" in r.getMessage()
+    ]
+    assert error_logs, "Expected ERROR log for delivery failure"
+
+
+def test_delivery_error_fail_exception_true_logs_error(caplog):
+    """DeliveryError with fail_exception=true always logs at ERROR."""
+    from zigpy.exceptions import DeliveryError
+
+    with caplog.at_level(logging.DEBUG):
+        _, raised, _ = _call_failing_service(
+            DeliveryError("Failed to deliver message"),
+            fail_exception=True,
+            expect_reply=False,
+            cmd="zcl_cmd",
+        )
+
+    assert raised is not None
+    assert isinstance(raised, DeliveryError)
+
+    error_logs = [
+        r
+        for r in caplog.records
+        if r.levelno >= logging.ERROR
+        and "Exception" in r.getMessage()
+    ]
+    assert error_logs, "Expected ERROR log when fail_exception=true"
+
+
+def test_delivery_error_attr_write_with_reads_logs_error(caplog):
+    """DeliveryError on attr_write with read stages logs at ERROR."""
+    from zigpy.exceptions import DeliveryError
+
+    with caplog.at_level(logging.DEBUG):
+        result, raised, _ = _call_failing_service(
+            DeliveryError("Failed to deliver message"),
+            fail_exception=False,
+            expect_reply=False,
+            cmd="attr_write",
+            extra_params={
+                p.READ_BEFORE_WRITE: True,
+                p.READ_AFTER_WRITE: False,
+            },
+        )
+
+    assert raised is None
+    assert result["success"] is False
+
+    error_logs = [
+        r
+        for r in caplog.records
+        if r.levelno >= logging.ERROR
+        and "Exception" in r.getMessage()
+    ]
+    assert error_logs, "Expected ERROR log for attr_write with read stages"
+
+
+def test_delivery_error_attr_write_pure_write_logs_debug(caplog):
+    """DeliveryError on attr_write with no read stages logs at DEBUG."""
+    from zigpy.exceptions import DeliveryError
+
+    with caplog.at_level(logging.DEBUG):
+        result, raised, _ = _call_failing_service(
+            DeliveryError("Failed to deliver message"),
+            fail_exception=False,
+            expect_reply=False,
+            cmd="attr_write",
+            extra_params={
+                p.READ_BEFORE_WRITE: False,
+                p.READ_AFTER_WRITE: False,
+            },
+        )
+
+    assert raised is None
+    assert result["success"] is False
+
+    error_logs = [
+        r for r in caplog.records if r.levelno >= logging.ERROR
+    ]
+    debug_logs = [
+        r
+        for r in caplog.records
+        if r.levelno == logging.DEBUG
+        and "expect_reply=false" in r.getMessage()
+    ]
+    assert not error_logs, f"Unexpected ERROR logs: {error_logs}"
+    assert debug_logs, "Expected DEBUG log for pure write delivery failure"

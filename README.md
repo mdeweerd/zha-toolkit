@@ -79,6 +79,7 @@ ZHA Toolkit can also:
     - [Example of CSV output](#example-of-csv-output)
     - [Example, read attribute value from cache in HA state](#example-read-attribute-value-from-cache-in-ha-state)
   - [`attr_write`: Write(/Read) an attribute value](#attr_write-writeread-an-attribute-value)
+    - [`expect_reply`: Fire-and-forget writes to sleeping devices](#expect_reply-fire-and-forget-writes-to-sleeping-devices)
   - [Binding related](#binding-related)
     - [`bind_ieee`: Bind matching cluster to another device](#bind_ieee-bind-matching-cluster-to-another-device)
     - [`binds_get`: Get binding table from the device](#binds_get-get-binding-table-from-the-device)
@@ -903,6 +904,42 @@ data:
   tries: 3
   fail_exception: true
 ```
+
+### `expect_reply`: Fire-and-forget writes to sleeping devices
+
+By default, `attr_write` expects a reply from the device
+(`expect_reply: true`). When writing to battery-powered devices that sleep
+most of the time, the write may time out because the device is not
+listening.
+
+Set `expect_reply: false` to send the write without waiting for a response:
+
+```yaml
+action: zha_toolkit.attr_write
+data:
+  ieee: 00:1f:ee:00:00:aa:aa:aa
+  endpoint: 1
+  cluster: 64529
+  attribute: 24606
+  attr_type: 72
+  attr_val: [32, 12, 0, 1, 1, 0, 3, 7, 1, 1, 0, 1, 2, 174, 31]
+  read_before_write: false
+  read_after_write: false
+  expect_reply: false
+```
+
+**Behavior when `expect_reply: false`:**
+
+- The write is sent fire-and-forget; no reply is awaited.
+- If the device is asleep, the Zigbee radio stack (ZHA core) may report a
+  `DeliveryError` (e.g. `ZIGBEE_DELIVERY_FAILED`). This is expected — the
+  message could not be delivered because the device was not listening.
+- When `expect_reply: false`, `DeliveryError` is logged at **DEBUG** level
+  instead of ERROR, since the delivery failure is anticipated. The service
+  call itself does not raise an exception.
+- The write may still not reach the device. There is no guaranteed delivery
+  with `expect_reply: false` — it is up to the device to wake up and
+  receive the message during its next poll interval.
 
 ## Binding related
 

@@ -894,11 +894,36 @@ async def register_services(hass):  # noqa: C901
             u.get_hass(zha_gw_hass).bus.fire(params[p.EVT_DONE], event_data)
 
         if handler_exception is not None:
-            LOGGER.error(
-                "Exception '%s' for service call with data '%r'",
-                handler_exception,
-                event_data,
-            )
+            log_delivery_at_debug = False
+            if (
+                isinstance(handler_exception, DeliveryError)
+                and not params.get(p.FAIL_EXCEPTION, False)
+                and not params.get(p.EXPECT_REPLY, True)
+            ):
+                cmd = event_data.get("command", "")
+                if cmd == S.ZCL_CMD:
+                    # zcl_cmd: expect_reply controls the only operation
+                    log_delivery_at_debug = True
+                elif cmd == S.ATTR_WRITE:
+                    # attr_write: only downgrade for pure writes (no read
+                    # stages that always await a reply)
+                    if not params.get(
+                        p.READ_BEFORE_WRITE, True
+                    ) and not params.get(p.READ_AFTER_WRITE, True):
+                        log_delivery_at_debug = True
+
+            if log_delivery_at_debug:
+                # Delivery failure is expected when expect_reply is false
+                # (e.g. writing to a sleeping device). Log at debug level.
+                LOGGER.debug(
+                    "Delivery failed (expect_reply=false): %s", handler_exception
+                )
+            else:
+                LOGGER.error(
+                    "Exception '%s' for service call with data '%r'",
+                    handler_exception,
+                    event_data,
+                )
             if params[p.FAIL_EXCEPTION] or not isinstance(
                 handler_exception, (DeliveryError, asyncio.TimeoutError)
             ):
