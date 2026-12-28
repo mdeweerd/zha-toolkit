@@ -1,6 +1,7 @@
 """Service-level regression tests for Zigbee handler timeouts."""
 
 import asyncio
+import logging
 from unittest import mock
 
 import voluptuous as vol
@@ -9,7 +10,7 @@ from custom_components import zha_toolkit as toolkit
 from custom_components.zha_toolkit.params import INTERNAL_PARAMS as p
 
 
-def _call_failing_service(error, fail_exception):
+def _call_failing_service(error, fail_exception, expect_reply=True):
     """Run the registered service with a handler that raises *error*."""
     hass = mock.Mock()
     hass.data = {"zha": object()}
@@ -24,6 +25,7 @@ def _call_failing_service(error, fail_exception):
         p.EVT_FAIL: "read_failed",
         p.EVT_DONE: "read_done",
         p.FAIL_EXCEPTION: fail_exception,
+        p.EXPECT_REPLY: expect_reply,
     }
     with (
         mock.patch.object(
@@ -108,3 +110,53 @@ def test_unexpected_handler_error_still_raises():
     assert isinstance(raised, ValueError)
     assert str(raised) == "invalid attribute"
     assert events == ["read_failed", "read_done"]
+
+
+def test_delivery_error_expect_reply_false_logs_debug(caplog):
+    """DeliveryError with expect_reply=false is logged at DEBUG, not ERROR."""
+    from zigpy.exceptions import DeliveryError
+
+    with caplog.at_level(logging.DEBUG):
+        result, raised, _ = _call_failing_service(
+            DeliveryError("Failed to deliver message"),
+            fail_exception=False,
+            expect_reply=False,
+        )
+
+    assert raised is None
+    assert result["success"] is False
+
+    error_logs = [
+        r for r in caplog.records if r.levelno >= logging.ERROR
+    ]
+    debug_logs = [
+        r
+        for r in caplog.records
+        if r.levelno == logging.DEBUG
+        and "expect_reply=false" in r.getMessage()
+    ]
+    assert not error_logs, f"Unexpected ERROR logs: {error_logs}"
+    assert debug_logs, "Expected DEBUG log for delivery failure"
+
+
+def test_delivery_error_expect_reply_true_logs_error(caplog):
+    """DeliveryError with expect_reply=true (default) is logged at ERROR."""
+    from zigpy.exceptions import DeliveryError
+
+    with caplog.at_level(logging.DEBUG):
+        result, raised, _ = _call_failing_service(
+            DeliveryError("Failed to deliver message"),
+            fail_exception=False,
+            expect_reply=True,
+        )
+
+    assert raised is None
+    assert result["success"] is False
+
+    error_logs = [
+        r
+        for r in caplog.records
+        if r.levelno >= logging.ERROR
+        and "Exception" in r.getMessage()
+    ]
+    assert error_logs, "Expected ERROR log for delivery failure"
