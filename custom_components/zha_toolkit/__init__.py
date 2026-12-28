@@ -59,6 +59,8 @@ p = PARDEFS.INTERNAL_PARAMS
 P = PARDEFS.USER_PARAMS
 S = PARDEFS.SERVICES
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
 SERVICE_SCHEMAS = {
     # This service provides access to all other services
     S.EXECUTE: vol.Schema(

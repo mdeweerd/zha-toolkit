@@ -49,7 +49,6 @@ Excluded from mdformat and prettier: the rows stay byte-stable.
 | `custom_components/zha_toolkit/_user.py` | user-provided handlers (not imported). |
 | `custom_components/zha_toolkit/binds.py` | binding and group services. |
 | `custom_components/zha_toolkit/brand/icon.png` | brand icon (png). |
-| `custom_components/zha_toolkit/brand/icon.svg` | brand icon (svg). |
 | `custom_components/zha_toolkit/brand/icon@2x.png` | brand icon (2x png). |
 | `custom_components/zha_toolkit/config_flow.py` | integration config flow. |
 | `custom_components/zha_toolkit/const.py` | constants. |
@@ -95,11 +94,12 @@ Excluded from mdformat and prettier: the rows stay byte-stable.
 | `examples/service_call_read_basic_cluster.yaml` | read basic cluster service call. |
 | `hacs.json` | HACS store configuration. |
 | `icon/icon.png` | repository icon (png). |
-| `icon/icon.svg` | repository icon (svg). |
 | `icon/icon@2x.png` | repository icon (2x png). |
 | `images/ServiceResponse.png` | service response screenshot. |
 | `images/service-config-ui.png` | service config UI screenshot. |
 | `pyproject.toml` | tool configuration (yamlfix). |
+| `resources/images/brand_icon.svg` | brand icon source (svg, kept for editing). |
+| `resources/images/repository_icon.svg` | repository icon source (svg, kept for editing). |
 | `requirements_test.txt` | test dependencies. |
 | `scripts/installNoHacsFromZip.sh` | install without HACS from a zip. |
 | `scripts/installNoHacsWithGit.sh` | install without HACS with git. |
