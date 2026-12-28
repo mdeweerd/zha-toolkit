@@ -68,12 +68,14 @@ async def test_pairing_events_listener(hass: HomeAssistant):
 
     pairing.active = True
     pairing.device_joined(dev)
+    await hass.async_block_till_done()
     assert len(events) == 1
     assert events[0].data == {"ieee": IEEE, "nwk": 0x604E}
     assert pairing.joined == [{"ieee": IEEE, "nwk": 0x604E}]
 
     # A second announcement of the same device is not listed twice
     pairing.device_joined(dev)
+    await hass.async_block_till_done()
     assert len(events) == 2
     assert len(pairing.joined) == 1
 
@@ -116,6 +118,7 @@ async def test_misc_permit_starts_window(hass: HomeAssistant):
 
     gateway = mock.Mock()
     gateway.application_controller.permit = mock.AsyncMock()
+    gateway.application_controller.zha_toolkit_pairing = None
     gateway_hass = mock.Mock()
     gateway_hass.hass = hass
 
@@ -145,6 +148,7 @@ async def test_misc_permit_zero_closes_window(hass: HomeAssistant):
 
     gateway = mock.Mock()
     gateway.application_controller.permit = mock.AsyncMock()
+    gateway.application_controller.zha_toolkit_pairing = None
     gateway_hass = mock.Mock()
     gateway_hass.hass = hass
 

@@ -150,7 +150,7 @@ async def test_zcl_cmd_group_handler():
     )
 
     cluster.command.assert_awaited_once_with(
-        0, manufacturer=None, expect_reply=True, tries=1
+        0, manufacturer=None, expect_reply=True
     )
     assert event_data["group"] == {
         "group_id": 0x0012,
@@ -249,6 +249,6 @@ async def test_zcl_cmd_group_service(hass: HomeAssistant):
     )
 
     cluster.command.assert_awaited_once_with(
-        0, manufacturer=None, expect_reply=True, tries=1
+        0, manufacturer=None, expect_reply=True
     )
     assert 0 not in cluster.server_commands
