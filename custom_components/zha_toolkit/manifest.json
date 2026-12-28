@@ -2,6 +2,10 @@
   "domain": "zha_toolkit",
   "name": "ZHA \ud83e\uddf0 Toolkit",
   "codeowners": ["@mdeweerd"],
+  "categories": [
+    "hubs_protocols.wireless_protocols",
+    "computers_network.cloud_developer_tools"
+  ],
   "config_flow": true,
   "dependencies": ["zha"],
   "documentation": "https://github.com/mdeweerd/zha-toolkit",
