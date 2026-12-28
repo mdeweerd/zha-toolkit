@@ -79,6 +79,7 @@ ZHA Toolkit can also:
     - [Example of CSV output](#example-of-csv-output)
     - [Example, read attribute value from cache in HA state](#example-read-attribute-value-from-cache-in-ha-state)
   - [`attr_write`: Write(/Read) an attribute value](#attr_write-writeread-an-attribute-value)
+    - [`expect_reply`: Fire-and-forget writes to sleeping devices](#expect_reply-fire-and-forget-writes-to-sleeping-devices)
   - [Binding related](#binding-related)
     - [`bind_ieee`: Bind matching cluster to another device](#bind_ieee-bind-matching-cluster-to-another-device)
     - [`binds_get`: Get binding table from the device](#binds_get-get-binding-table-from-the-device)
@@ -906,9 +907,10 @@ data:
 
 ### `expect_reply`: Fire-and-forget writes to sleeping devices
 
-By default, `attr_write` expects a reply from the device (`expect_reply: true`).
-When writing to battery-powered devices that sleep most of the time, the write
-may time out because the device is not listening.
+By default, `attr_write` expects a reply from the device
+(`expect_reply: true`). When writing to battery-powered devices that sleep
+most of the time, the write may time out because the device is not
+listening.
 
 Set `expect_reply: false` to send the write without waiting for a response:
 
@@ -936,8 +938,8 @@ data:
   instead of ERROR, since the delivery failure is anticipated. The service
   call itself does not raise an exception.
 - The write may still not reach the device. There is no guaranteed delivery
-  with `expect_reply: false` — it is up to the device to wake up and receive
-  the message during its next poll interval.
+  with `expect_reply: false` — it is up to the device to wake up and
+  receive the message during its next poll interval.
 
 ## Binding related
 
