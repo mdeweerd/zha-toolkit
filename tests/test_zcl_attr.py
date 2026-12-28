@@ -79,7 +79,7 @@ def test_attr_read_handler():
 
     async def fake_read(cluster, attrs, manufacturer=None, tries=None):
         assert list(attrs) == [ATTR_ID]
-        return [attr_result]
+        return ([attr_result], [])
 
     event_data: dict = {}
     cluster = mock.Mock()
