@@ -217,10 +217,17 @@ async def scan_cluster(cluster, is_server=True, manufacturer=None, tries=3):
             # full 16-bit range, so both namespaces can define the same
             # id with different types (zigpy/zigpy#872; a zigpy developer
             # calls overriding standard attributes bad practice). Keep
-            # the standard entry primary and record the manufacturer
-            # entry explicitly instead of mixing value and metadata
-            # across namespaces.
-            existing["coexists_as_manf"] = attr
+            # the standard entry primary: flag an identical manufacturer
+            # report, nest a differing one, rather than mixing value and
+            # metadata across namespaces.
+            manf_report = {k: v for k, v in attr.items() if k != "manf_id"}
+            if manf_report == existing:
+                # Identical report in the manf namespace, valid at the
+                # moment of the reading: live values read moments apart
+                # in the two passes may differ.
+                existing["identical_in_manf"] = f"0x{manufacturer:04x}"
+            else:
+                existing["coexists_as_manf"] = attr
 
     # LOGGER.debug("scan_cluster attributes: %s", attributes)
 

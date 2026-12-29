@@ -102,16 +102,37 @@ Scan results are returned, or the device time is set.
 
 When `scan_device` discovers the same attribute id both with and
 without a manufacturer code, the standard entry stays primary and
-the manufacturer entry is recorded whole under `coexists_as_manf`.
-ZCL 2.6.1.4 allows manufacturer attributes over the full 16-bit
-range, so both namespaces can define the same id with different
-types; zigpy does not separate the namespaces. Per the zigpy
-developer comment in zigpy/zigpy#872
+the manufacturer report is recorded explicitly: flagged
+`identical_in_manf` when identical, nested under `coexists_as_manf`
+when differing. ZCL 2.6.1.4 allows manufacturer attributes over the
+full 16-bit range, so both namespaces can define the same id with
+different types; zigpy does not separate the namespaces. Per the
+zigpy developer comment in zigpy/zigpy#872
 (https://github.com/zigpy/zigpy/issues/872#issuecomment-1000947749,
 Adminiuga): "Yes. And whichever manufacturer overrides the standard
 attributes to different types would go into my personal blacklist <!-- codespell:ignore -->
 ;)" — such coexistence is bad practice, but it is recorded
-explicitly. Example of such a case in scan output:
+explicitly.
+
+Two reports are *identical* when every field matches except
+`manf_id`: `attribute_id`, `attribute_name`, `value_type`, `access`,
+`access_acl` and `attribute_value`. An identical report is flagged
+on the standard entry with the manufacturer code in hex, and no
+entry is duplicated:
+
+```json
+"0x0000": {
+  "attribute_id": "0x0000",
+  "attribute_name": "zcl_version",
+  "value_type": ["0x20", "uint8_t", "uint"],
+  "access": "READ",
+  "access_acl": 1,
+  "attribute_value": 3,
+  "identical_in_manf": "0x1233"
+}
+```
+
+A differing report is nested whole under `coexists_as_manf`:
 
 ```json
 "0x0000": {
@@ -132,6 +153,21 @@ explicitly. Example of such a case in scan output:
   }
 }
 ```
+
+Limitations of the method: the flags describe the moment of the
+reading. The two passes read live values moments apart, so a live
+attribute (voltage, power) can show `coexists_as_manf` even when
+the device answers both namespaces with the same definition; and a
+value that changes between the passes makes otherwise identical
+reports differ. The discovery list itself carries no per-attribute
+manufacturer marker (records are `attrid`, `datatype`, `acl` only;
+the manufacturer code travels in the ZCL frame header), so
+namespace membership is inferred from which pass reported the id.
+
+Naming: the flag is named for the namespace where the identical
+twin report was received, not for the kept entry —
+`identical_in_manf` on a standard entry means the manf namespace
+also reported it identically.
 
 Covered by tests/test_reconfigure.py and tests/test_scan_device.py.
 

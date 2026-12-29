@@ -3,8 +3,9 @@
 Covers reading attributes on devices whose endpoint carries a
 manufacturer id: the read must not lose a whole chunk when one
 attribute id has no zigpy definition for that manufacturer code, and
-a same-id manufacturer entry is recorded explicitly under
-coexists_as_manf. The device and cluster layers are mocked.
+a same-id manufacturer report is flagged identical_in_manf when
+identical, nested under coexists_as_manf when differing. The device
+and cluster layers are mocked.
 """
 
 import asyncio
@@ -208,7 +209,7 @@ def _cluster_stub():
 
 
 def test_scan_cluster_records_coexists_as_manf():
-    """A same-id manf entry is recorded under coexists_as_manf."""
+    """A differing same-id manf entry is recorded under coexists_as_manf."""
     passes = {
         None: {
             "0x0000": {"attribute_id": "0x0000", "attribute_value": 5},
@@ -228,7 +229,8 @@ def test_scan_cluster_records_coexists_as_manf():
         "attribute_id": "0x0000",
         "manf_id": MANF,
     }
-    # Manf-only id: added at top level, no coexistence recorded
+    assert "identical_in_manf" not in standard
+    # Manf-only id: added at top level, no flag recorded
     assert attributes["0x0001"] == {
         "attribute_id": "0x0001",
         "manf_id": MANF,
@@ -255,6 +257,48 @@ def test_scan_cluster_standard_primary_when_manf_has_value():
     standard = result["attributes"]["0x0000"]
     assert "attribute_value" not in standard
     assert standard["coexists_as_manf"]["attribute_value"] == 7
+    assert standard["coexists_as_manf"]["manf_id"] == MANF
+
+
+def _full_entry(value):
+    """A complete attribute entry as discover_attributes_extended builds it."""
+    return {
+        "attribute_id": "0x0000",
+        "attribute_name": "zcl_version",
+        "value_type": ["0x20", "uint8_t", "uint"],
+        "access": "READ",
+        "access_acl": 1,
+        "attribute_value": value,
+    }
+
+
+def test_scan_cluster_identical_manf_report_sets_flag():
+    """An identical manf report flags the standard entry, no nested entry."""
+    passes = {
+        None: {"0x0000": _full_entry(3)},
+        MANF: {"0x0000": {**_full_entry(3), "manf_id": MANF}},
+    }
+
+    result = _scan_cluster(_cluster_stub(), MANF, passes)
+
+    standard = result["attributes"]["0x0000"]
+    assert standard["identical_in_manf"] == f"0x{MANF:04x}"
+    assert "coexists_as_manf" not in standard
+    assert standard["attribute_value"] == 3
+
+
+def test_scan_cluster_differing_value_keeps_coexists():
+    """A differing attribute_value counts as different, not identical."""
+    passes = {
+        None: {"0x0000": _full_entry(3)},
+        MANF: {"0x0000": {**_full_entry(4), "manf_id": MANF}},
+    }
+
+    result = _scan_cluster(_cluster_stub(), MANF, passes)
+
+    standard = result["attributes"]["0x0000"]
+    assert "identical_in_manf" not in standard
+    assert standard["coexists_as_manf"]["attribute_value"] == 4
     assert standard["coexists_as_manf"]["manf_id"] == MANF
 
 
