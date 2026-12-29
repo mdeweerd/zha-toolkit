@@ -302,6 +302,24 @@ def test_scan_cluster_differing_value_keeps_coexists():
     assert standard["coexists_as_manf"]["manf_id"] == MANF
 
 
+def test_scan_cluster_empty_bytes_manf_does_not_crash():
+    """The legacy b"" manf sentinel cannot break the identical flag.
+
+    isManf(b"") is True, so the manf pass runs; the hex format only
+    exists for an integer code, so the identical report nests instead.
+    """
+    passes = {
+        None: {"0x0000": _full_entry(3)},
+        b"": {"0x0000": {**_full_entry(3), "manf_id": b""}},
+    }
+
+    result = _scan_cluster(_cluster_stub(), b"", passes)
+
+    standard = result["attributes"]["0x0000"]
+    assert "identical_in_manf" not in standard
+    assert standard["coexists_as_manf"]["manf_id"] == b""
+
+
 def test_discover_attributes_extended_reads_value_with_manf():
     """End-to-end: a discovered readable attribute gets its value."""
     attr_rec = mock.Mock(attrid=0x0000, datatype=0x20, acl=0x01)
