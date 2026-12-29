@@ -208,11 +208,19 @@ async def scan_cluster(cluster, is_server=True, manufacturer=None, tries=3):
             cluster, manufacturer, tries=tries
         )
         for key, attr in manf_attributes.items():
-            # Do not replace a value read without manufacturer code by
-            # a valueless entry from the manufacturer pass
-            existing = attributes.get(key, {})
-            if "attribute_value" in attr or "attribute_value" not in existing:
+            existing = attributes.get(key)
+            if existing is None:
                 attributes[key] = attr
+                continue
+            # Same attribute id discovered with and without manufacturer
+            # code: ZCL 2.6.1.4 allows manufacturer attributes over the
+            # full 16-bit range, so both namespaces can define the same
+            # id with different types (zigpy/zigpy#872; a zigpy developer
+            # calls overriding standard attributes bad practice). Keep
+            # the standard entry primary and record the manufacturer
+            # entry explicitly instead of mixing value and metadata
+            # across namespaces.
+            existing["coexists_as_manf"] = attr
 
     # LOGGER.debug("scan_cluster attributes: %s", attributes)
 

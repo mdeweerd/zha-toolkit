@@ -100,7 +100,40 @@ Acceptance: a device is reconfigured, reinitialized or reinterviewed.
 
 Scan results are returned, or the device time is set.
 
-Covered by tests/test_reconfigure.py.
+When `scan_device` discovers the same attribute id both with and
+without a manufacturer code, the standard entry stays primary and
+the manufacturer entry is recorded whole under `coexists_as_manf`.
+ZCL 2.6.1.4 allows manufacturer attributes over the full 16-bit
+range, so both namespaces can define the same id with different
+types; zigpy does not separate the namespaces. Per the zigpy
+developer comment in zigpy/zigpy#872
+(https://github.com/zigpy/zigpy/issues/872#issuecomment-1000947749,
+Adminiuga): "Yes. And whichever manufacturer overrides the standard
+attributes to different types would go into my personal blacklist <!-- codespell:ignore -->
+;)" — such coexistence is bad practice, but it is recorded
+explicitly. Example of such a case in scan output:
+
+```json
+"0x0000": {
+  "attribute_id": "0x0000",
+  "attribute_name": "zcl_version",
+  "value_type": ["0x20", "uint8_t", "uint"],
+  "access": "READ",
+  "access_acl": 1,
+  "attribute_value": 3,
+  "coexists_as_manf": {
+    "attribute_id": "0x0000",
+    "attribute_name": "manf_specific_attr",
+    "value_type": ["0x42", "str", "string"],
+    "access": "READ|WRITE",
+    "access_acl": 3,
+    "manf_id": 4659,
+    "attribute_value": "abc"
+  }
+}
+```
+
+Covered by tests/test_reconfigure.py and tests/test_scan_device.py.
 
 ### FR-6 Coordinator backup
 
