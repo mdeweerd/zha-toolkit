@@ -326,6 +326,10 @@ async def discover_attributes_extended(cluster, manufacturer=None, tries=3):
             success, failed = await read_attr(
                 cluster, chunk, manufacturer, tries=tries
             )
+            # Failed reads stay at DEBUG: a device legitimately refuses
+            # or misses reads (sleeping end devices, ids without a
+            # definition under the active manufacturer code), so a
+            # higher level would report false errors.
             LOGGER.debug(
                 "Reading attr success: %s, failed %s", success, failed
             )
