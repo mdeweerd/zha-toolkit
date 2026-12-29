@@ -3,8 +3,8 @@
 Covers reading attributes on devices whose endpoint carries a
 manufacturer id: the read must not lose a whole chunk when one
 attribute id has no zigpy definition for that manufacturer code, and
-the manufacturer pass must not overwrite values read without a
-manufacturer code. The device and cluster layers are mocked.
+a same-id manufacturer entry is recorded explicitly under
+coexists_as_manf. The device and cluster layers are mocked.
 """
 
 import asyncio
@@ -207,8 +207,8 @@ def _cluster_stub():
     return cluster
 
 
-def test_scan_cluster_keeps_value_read_without_manufacturer_code():
-    """The manufacturer pass must not overwrite a valued entry."""
+def test_scan_cluster_records_coexists_as_manf():
+    """A same-id manf entry is recorded under coexists_as_manf."""
     passes = {
         None: {
             "0x0000": {"attribute_id": "0x0000", "attribute_value": 5},
@@ -222,24 +222,40 @@ def test_scan_cluster_keeps_value_read_without_manufacturer_code():
     result = _scan_cluster(_cluster_stub(), MANF, passes)
 
     attributes = result["attributes"]
-    assert attributes["0x0000"]["attribute_value"] == 5
-    assert "0x0001" in attributes
+    standard = attributes["0x0000"]
+    assert standard["attribute_value"] == 5
+    assert standard["coexists_as_manf"] == {
+        "attribute_id": "0x0000",
+        "manf_id": MANF,
+    }
+    # Manf-only id: added at top level, no coexistence recorded
+    assert attributes["0x0001"] == {
+        "attribute_id": "0x0001",
+        "manf_id": MANF,
+    }
 
 
-def test_scan_cluster_manufacturer_value_wins():
-    """A valued entry from the manufacturer pass replaces a valueless one."""
+def test_scan_cluster_standard_primary_when_manf_has_value():
+    """Standard entry stays primary even when the manf pass read a value."""
     passes = {
         None: {
             "0x0000": {"attribute_id": "0x0000"},
         },
         MANF: {
-            "0x0000": {"attribute_id": "0x0000", "attribute_value": 7},
+            "0x0000": {
+                "attribute_id": "0x0000",
+                "manf_id": MANF,
+                "attribute_value": 7,
+            },
         },
     }
 
     result = _scan_cluster(_cluster_stub(), MANF, passes)
 
-    assert result["attributes"]["0x0000"]["attribute_value"] == 7
+    standard = result["attributes"]["0x0000"]
+    assert "attribute_value" not in standard
+    assert standard["coexists_as_manf"]["attribute_value"] == 7
+    assert standard["coexists_as_manf"]["manf_id"] == MANF
 
 
 def test_discover_attributes_extended_reads_value_with_manf():
