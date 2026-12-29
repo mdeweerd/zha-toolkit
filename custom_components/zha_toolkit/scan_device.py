@@ -221,10 +221,12 @@ async def scan_cluster(cluster, is_server=True, manufacturer=None, tries=3):
             # report, nest a differing one, rather than mixing value and
             # metadata across namespaces.
             manf_report = {k: v for k, v in attr.items() if k != "manf_id"}
-            if manf_report == existing:
+            if manf_report == existing and isinstance(manufacturer, int):
                 # Identical report in the manf namespace, valid at the
                 # moment of the reading: live values read moments apart
-                # in the two passes may differ.
+                # in the two passes may differ. Only an integer code
+                # has a hex format; the legacy fallback can pass b"",
+                # which nests instead of raising TypeError.
                 existing["identical_in_manf"] = f"0x{manufacturer:04x}"
             else:
                 existing["coexists_as_manf"] = attr

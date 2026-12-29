@@ -163,6 +163,9 @@ reports differ. The discovery list itself carries no per-attribute
 manufacturer marker (records are `attrid`, `datatype`, `acl` only;
 the manufacturer code travels in the ZCL frame header), so
 namespace membership is inferred from which pass reported the id.
+The `identical_in_manf` flag is emitted only for an integer
+manufacturer code; a non-integer sentinel from the legacy fallback
+(`b""`) nests the report under `coexists_as_manf` instead.
 
 Naming: the flag is named for the namespace where the identical
 twin report was received, not for the kept entry —
