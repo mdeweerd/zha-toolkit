@@ -112,6 +112,7 @@ Excluded from mdformat and prettier: the rows stay byte-stable.
 | `tests/test_misc_backup_import.py` | misc.backup import executor tests (issue #289). |
 | `tests/test_misc_permit.py` | misc_permit pairing events tests. |
 | `tests/test_reconfigure.py` | reconfigure service tests. |
+| `tests/test_scan_device.py` | scan_device manufacturer code read tests (issue #403). |
 | `tests/test_service_timeout.py` | service timeout tests. |
 | `tests/test_translations.py` | translation completeness tests. |
 | `tests/test_zcl_attr.py` | attribute service handler tests. |

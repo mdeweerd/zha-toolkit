@@ -26,9 +26,62 @@ ACCESS_CONTROL_MAP = {0x01: "READ", 0x02: "WRITE", 0x04: "REPORT"}
     tries=3,
 )
 async def read_attr(cluster, attrs, manufacturer=None):
+    """Read attributes, returning (success, failed) dicts by attribute id.
+
+    cluster.read_attributes() resolves each id through
+    Cluster.find_attribute(..., manufacturer_code=...), which raises
+    KeyError for the whole chunk when a single id has no definition for
+    the manufacturer code. Read raw attribute ids instead, like
+    utils.cluster_read_attributes does for attr_read/attr_write.
+    """
+    if u.is_zigpy_ge("1.2.0"):
+        return await _read_attributes_raw(cluster, list(attrs), manufacturer)
     return await cluster.read_attributes(
         attrs, allow_cache=False, manufacturer=manufacturer
     )
+
+
+async def _read_attributes_raw(cluster, ids, manufacturer=None):
+    """Read raw attribute ids, re-reading individually what did not fit."""
+    success = {}
+    failed = {}
+    pending = [ids]
+    while pending:
+        chunk = pending.pop(0)
+        rsp = await cluster.read_attributes_raw(
+            chunk, manufacturer=manufacturer
+        )
+        records = rsp[0] if len(rsp) else None
+        if not isinstance(records, list):
+            # Default Response: one status for the whole chunk, carried
+            # in the second field (the first is the command id)
+            status = rsp[1] if len(rsp) > 1 else records
+            failed.update({attr_id: status for attr_id in chunk})
+            continue
+        seen = set()
+        for record in records:
+            attr_id = int(record.attrid)
+            if record.status == foundation.Status.SUCCESS:
+                seen.add(attr_id)
+                success[attr_id] = getattr(record.value, "value", None)
+            elif (
+                record.status != foundation.Status.INSUFFICIENT_SPACE
+                or len(chunk) == 1
+            ):
+                seen.add(attr_id)
+                failed[attr_id] = record.status
+        missing = [attr_id for attr_id in chunk if attr_id not in seen]
+        if len(chunk) > 1:
+            # Did not fit in the response, read one by one
+            pending.extend([attr_id] for attr_id in missing)
+        else:
+            failed.update(
+                {
+                    attr_id: foundation.Status.INSUFFICIENT_SPACE
+                    for attr_id in missing
+                }
+            )
+    return success, failed
 
 
 async def scan_results(device, endpoints=None, manufacturer=None, tries=3):
@@ -144,11 +197,15 @@ async def scan_cluster(cluster, is_server=True, manufacturer=None, tries=3):
             manufacturer,
             attributes,
         )
-        attributes.update(
-            await discover_attributes_extended(
-                cluster, manufacturer, tries=tries
-            )
+        manf_attributes = await discover_attributes_extended(
+            cluster, manufacturer, tries=tries
         )
+        for key, attr in manf_attributes.items():
+            # Do not replace a value read without manufacturer code by
+            # a valueless entry from the manufacturer pass
+            existing = attributes.get(key, {})
+            if "attribute_value" in attr or "attribute_value" not in existing:
+                attributes[key] = attr
 
     # LOGGER.debug("scan_cluster attributes: %s", attributes)
 
