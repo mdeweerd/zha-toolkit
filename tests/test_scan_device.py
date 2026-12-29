@@ -56,6 +56,9 @@ def test_read_attr_raw_success_with_manufacturer_code():
     assert success == {0x0000: 5}
     assert failed == {}
     cluster.read_attributes.assert_not_called()
+    cluster.read_attributes_raw.assert_called_once_with(
+        [0x0000], manufacturer=MANF
+    )
 
 
 def test_read_attr_default_response_fails_whole_chunk():
@@ -77,6 +80,47 @@ def test_read_attr_default_response_fails_whole_chunk():
         0x0000: f.Status.UNSUPPORTED_ATTRIBUTE,
         0x0001: f.Status.UNSUPPORTED_ATTRIBUTE,
     }
+
+
+def test_read_attr_chunk_insufficient_space_rereads_singly():
+    """A chunk-wide INSUFFICIENT_SPACE Default Response re-reads singly."""
+    cluster = _cluster(
+        [
+            f.DefaultResponse(
+                command_id=0x00, status=f.Status.INSUFFICIENT_SPACE
+            ),
+            _read_rsp(_record(0x0000, f.Status.SUCCESS, value=1)),
+            _read_rsp(_record(0x0001, f.Status.SUCCESS, value=2)),
+        ]
+    )
+
+    success, failed = asyncio.run(
+        scan_device.read_attr(cluster, [0x0000, 0x0001], manufacturer=MANF)
+    )
+
+    assert success == {0x0000: 1, 0x0001: 2}
+    assert failed == {}
+    calls = cluster.read_attributes_raw.call_args_list
+    assert calls[1].args[0] == [0x0000]
+    assert calls[2].args[0] == [0x0001]
+
+
+def test_read_attr_single_insufficient_space_default_response_fails():
+    """A singleton INSUFFICIENT_SPACE Default Response fails, no loop."""
+    cluster = _cluster(
+        [
+            f.DefaultResponse(
+                command_id=0x00, status=f.Status.INSUFFICIENT_SPACE
+            )
+        ]
+    )
+
+    success, failed = asyncio.run(
+        scan_device.read_attr(cluster, [0x0000], manufacturer=MANF)
+    )
+
+    assert success == {}
+    assert failed == {0x0000: f.Status.INSUFFICIENT_SPACE}
 
 
 def test_read_attr_rereads_insufficient_space_individually():

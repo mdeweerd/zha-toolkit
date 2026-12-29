@@ -56,7 +56,14 @@ async def _read_attributes_raw(cluster, ids, manufacturer=None):
             # Default Response: one status for the whole chunk, carried
             # in the second field (the first is the command id)
             status = rsp[1] if len(rsp) > 1 else records
-            failed.update({attr_id: status for attr_id in chunk})
+            if (
+                status == foundation.Status.INSUFFICIENT_SPACE
+                and len(chunk) > 1
+            ):
+                # The chunk did not fit, read one by one
+                pending.extend([attr_id] for attr_id in chunk)
+            else:
+                failed.update({attr_id: status for attr_id in chunk})
             continue
         seen = set()
         for record in records:
