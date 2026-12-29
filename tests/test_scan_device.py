@@ -302,22 +302,39 @@ def test_scan_cluster_differing_value_keeps_coexists():
     assert standard["coexists_as_manf"]["manf_id"] == MANF
 
 
-def test_scan_cluster_empty_bytes_manf_does_not_crash():
-    """The legacy b"" manf sentinel cannot break the identical flag.
+def test_scan_cluster_empty_bytes_manf_skips_manf_pass():
+    """The legacy b"" sentinel is not manf-like: no manf pass, no crash.
 
-    isManf(b"") is True, so the manf pass runs; the hex format only
-    exists for an integer code, so the identical report nests instead.
+    isManf(b"") is False since the root-cause fix, so scan_cluster
+    runs a single standard pass and never reaches the hex format.
     """
     passes = {
         None: {"0x0000": _full_entry(3)},
-        b"": {"0x0000": {**_full_entry(3), "manf_id": b""}},
+        # No b"" key: a manf pass with the sentinel would KeyError here
     }
 
     result = _scan_cluster(_cluster_stub(), b"", passes)
 
+    # Single standard pass only: the b"" key was never consulted
+    assert result["attributes"] == {"0x0000": _full_entry(3)}
+
+
+def test_scan_cluster_non_integer_manf_nests_identical_report():
+    """A non-integer code that passes isManf nests instead of crashing.
+
+    Pins the defensive isinstance guard: a non-empty string is
+    manf-like, so the manf pass runs, but it has no hex format.
+    """
+    passes = {
+        None: {"0x0000": _full_entry(3)},
+        "0x1233": {"0x0000": {**_full_entry(3), "manf_id": "0x1233"}},
+    }
+
+    result = _scan_cluster(_cluster_stub(), "0x1233", passes)
+
     standard = result["attributes"]["0x0000"]
     assert "identical_in_manf" not in standard
-    assert standard["coexists_as_manf"]["manf_id"] == b""
+    assert standard["coexists_as_manf"]["manf_id"] == "0x1233"
 
 
 def test_discover_attributes_extended_reads_value_with_manf():

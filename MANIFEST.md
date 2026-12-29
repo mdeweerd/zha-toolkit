@@ -115,6 +115,7 @@ Excluded from mdformat and prettier: the rows stay byte-stable.
 | `tests/test_scan_device.py` | scan_device manufacturer code read tests (issue #403). |
 | `tests/test_service_timeout.py` | service timeout tests. |
 | `tests/test_translations.py` | translation completeness tests. |
+| `tests/test_utils.py` | utils helper tests (isManf manufacturer sentinels). |
 | `tests/test_zcl_attr.py` | attribute service handler tests. |
 | `tests/test_zcl_cmd_group.py` | zcl_cmd group support tests. |
 | `tests/test_zha_devices_response.py` | zha_devices response tests. |
