@@ -116,7 +116,7 @@ repos:
         stages: [manual]
         additional_dependencies:
           # - pyproject-flake8>=0.0.1a5
-          - flake8-bugbear>=26.12.18
+          - flake8-bugbear>=26.12.25
           - flake8-comprehensions>=3.17.0
           - flake8-2020>=1.8.1
           - mccabe>=0.7.0
@@ -138,7 +138,7 @@ repos:
           - --skip="./.*"
           - --quiet-level=2
   - repo: https://github.com/pylint-dev/pylint
-    rev: 7c11d504d16f4a1c516b98c581d60cd3c8b88a49  # v4.2.0
+    rev: 792624184eed50eeaac18dd8f06c827a437df50f  # v4.2.1
     hooks:
       - id: pylint
         args: [--reports=no, --py-version=3.10]
@@ -162,8 +162,8 @@ repos:
           - --show-error-context
         additional_dependencies:
           - zigpy==2.5.2
-          - types_aiofiles>=25.1.0.20261107
-          - types_pytz>=2026.6.0.20261217
+          - types_aiofiles>=25.1.0.20261220
+          - types_pytz>=2026.6.0.20261223
           # - cryptography==3.3.2  # Compatible/Available on cygwin
           #- homeassistant-stubs>=2023.1.7
           #- pydantic
